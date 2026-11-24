@@ -4,15 +4,16 @@
 
 [sub_resource type="RectangleShape2D" id="zona"]
 resource_local_to_scene = true
-size = Vector2(64, 256)
+size = Vector2(64, 150)
 
 [sub_resource type="RectangleShape2D" id="cierre"]
 resource_local_to_scene = true
-size = Vector2(64, 256)
+size = Vector2(64, 150)
 
 [node name="Puerta" type="Area2D" unique_id=791918189]
 collision_layer = 0
 script = ExtResource("1_door")
+size = Vector2(64, 150)
 entry_offset = Vector2(130, 86.33)
 
 [node name="Zona" type="CollisionShape2D" parent="." unique_id=1536465818]

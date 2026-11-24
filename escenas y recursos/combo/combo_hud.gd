@@ -10,12 +10,12 @@ const BAR_SHADER := preload("res://escenas y recursos/hud/bar_liquid.gdshader")
 const BAR_BORDER := 2.0
 
 const RANK_COLORS := {
-	"FC": Color(0.45, 1.0, 0.95),
-	"S": Color(1.0, 0.85, 0.2),
-	"A": Color(1.0, 0.55, 0.15),
-	"B": Color(0.4, 0.9, 0.4),
-	"C": Color(0.4, 0.7, 1.0),
-	"D": Color(0.75, 0.75, 0.75),
+	"D": Color(0.863, 0.075, 0.424, 1.0),
+	"E": Color(0.945, 0.408, 0.118, 1.0),
+	"M": Color(0.58, 0.851, 0.294, 1.0),
+	"O": Color(0.812, 0.0, 0.31, 1.0),
+	"I": Color(0.278, 0.259, 0.376, 1.0),
+	"C": Color(0.263, 0.153, 0.357, 1.0),
 }
 
 var tracker: ComboTracker = null
@@ -66,9 +66,9 @@ func _ready() -> void:
 	_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Estilos propios para que la barra se vea siempre (aunque el tema del proyecto la oculte)
 	var bar_bg := StyleBoxFlat.new()
-	bar_bg.bg_color = Color(0, 0, 0, 0.6)
+	bar_bg.bg_color = Color(0.061, 0.1, 0.123, 0.5)
 	bar_bg.set_border_width_all(int(BAR_BORDER))
-	bar_bg.border_color = Color(1, 1, 1, 0.8)
+	bar_bg.border_color = Color(0.263, 0.153, 0.357, 1.0)
 	_bar.add_theme_stylebox_override("background", bar_bg)
 	# El relleno lo dibuja el shader de líquido (ColorRect hijo), no el ProgressBar
 	_bar.add_theme_stylebox_override("fill", StyleBoxEmpty.new())
@@ -191,7 +191,7 @@ func _on_combo_ended(kills: int, points: int, rank: String) -> void:
 
 
 func _on_phase_points_cashed(points: int) -> void:
-	_show_banner("¡FULL COMBO!  +%d puntos" % points, RANK_COLORS["FC"])
+	_show_banner("¡FULL COMBO!  +%d puntos" % points, RANK_COLORS["D"])
 
 
 func _on_combo_broken(kills: int, lost_points: int) -> void:
@@ -224,6 +224,6 @@ func _make_label(font_size: int, align: HorizontalAlignment) -> Label:
 
 ## Color de un rango
 func _rank_color(rank: String) -> Color:
-	if rank.begins_with("FC"):
-		return RANK_COLORS["FC"]
+	if rank.begins_with("D"):
+		return RANK_COLORS["D"]
 	return RANK_COLORS.get(rank, Color.WHITE)

@@ -53,10 +53,10 @@ signal died(enemy: EnemyBase)
 @export var health_bar_size: Vector2 = Vector2(70, 7)
 ## Posición de la barra de vida (relativa a los pies del enemigo)
 @export var health_bar_offset: Vector2 = Vector2(0, -150)
-@export var health_bar_color: Color = Color(0.85, 0.2, 0.2)
-@export var health_bar_surface_color: Color = Color(1.0, 0.55, 0.55)
+@export var health_bar_color: Color = Color("ffbf00")
+@export var health_bar_surface_color: Color = Color("a346a0ff")
 ## Cuánto ondula el borde del líquido (px)
-@export var health_bar_wave: float = 1.5
+@export var health_bar_wave: float = 2
 @export_group("")
 
 var health: float = 0.0
@@ -80,7 +80,7 @@ var _ignored: Dictionary = {}
 var _jump_timer: float = 0.0
 ## Aturdimiento (parry del jugador): no actúa ni hace daño por contacto mientras dura
 var _stun_timer: float = 0.0
-const STUN_TINT := Color(1.0, 0.95, 0.4)
+const STUN_TINT := Color(1.0, 0.749, 0.0, 1.0)
 
 ## Capa de las plataformas (capa 3 = valor 4): se suma a lo que colisiona para poder pararse encima
 const PLATFORM_LAYER := 4

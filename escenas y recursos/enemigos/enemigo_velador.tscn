@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://mdba8brqhkxj"]
 
 [ext_resource type="Script" uid="uid://cub6lnixo05s6" path="res://escenas y recursos/enemigos/velador.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://cw7kpqs2g2fxo" path="res://sprites/enemigos/velador/fuego.png" id="2_a1sgv"]
 [ext_resource type="PackedScene" uid="uid://svpix3m7m8is" path="res://escenas y recursos/enemigos/velero.tscn" id="2_visual"]
 
 [sub_resource type="RectangleShape2D" id="cuerpo"]
@@ -8,6 +9,9 @@ size = Vector2(82, 74)
 
 [node name="EnemigoVelador" type="CharacterBody2D" unique_id=766395702]
 script = ExtResource("1_script")
+candle_damage = 5.0
+fire_texture = ExtResource("2_a1sgv")
+keep_distance = 150.0
 max_health = 35.0
 health_bar_size = Vector2(46, 5)
 health_bar_offset = Vector2(0, -85)

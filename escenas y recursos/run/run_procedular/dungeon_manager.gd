@@ -1,0 +1,318 @@
+class_name DungeonManager
+extends RunManager
+## Modo "mazmorra". Reusa del RunManager la cámara, las transiciones entre salas, la pausa y la
+## pantalla de muerte; cambia cómo se arma el mapa y cómo se pelea.
+##
+##  - Al empezar arma un piso semi procedural (DungeonGenerator): torre vertical con la sala de
+##    inicio abajo, salas de enemigos en el medio, la sala final arriba y una tienda + una sala del
+##    tesoro a los costados de salas de enemigos.
+##  - Cada sala de enemigos suelta su oleada UNA sola vez (puertas cerradas hasta matarlos a todos).
+##  - Sala final: altar con el trago. Al beberlo empieza la cuenta regresiva y una barrera de lava
+##    baja desde arriba. Los enemigos reaparecen (una vez más) pero las puertas quedan abiertas,
+##    salvo las de la tienda y la sala del tesoro, que se cierran.
+##  - Al volver a la sala de inicio se corta la lava y aparece el portal al jefe.
+
+@export_group("Mazmorra")
+## Cantidad de salas de enemigos en el piso
+@export var enemy_rooms: int = 6
+## Segundos que tarda la lava en bajar desde la sala final hasta la sala de inicio
+@export var escape_time: float = 90.0
+
+const LAVA_SHADER := preload("res://escenas y recursos/run/run_procedular/lava_barrier.gdshader")
+
+var _rng := RandomNumberGenerator.new()
+var _dungeon: DungeonDirector
+## coord -> "inicio" | "enemigos" | "final" | "tienda" | "tesoro"
+var _kind: Dictionary = {}
+## coord -> id de oleada de esa sala
+var _wave: Dictionary = {}
+var _spawned: Dictionary = {}
+var _escape_spawned: Dictionary = {}
+## Sala con las puertas bloqueadas por una oleada (null = ninguna)
+var _locked_room: Room = null
+var _busy: bool = false
+var _drink_spawned: bool = false
+var _escaping: bool = false
+var _escape_left: float = 0.0
+var _portal_spawned: bool = false
+var _lava: ColorRect
+var _lava_top: float = 0.0
+var _lava_bottom: float = 0.0
+var _lava_front: float = 0.0
+var _timer_label: Label
+
+
+# ---------------------------------------------------------------- Armado del piso
+
+## Se llama desde RunManager._ready: acá se instancian las salas antes de que el RunManager las junte.
+func _collect_rooms() -> void:
+	_rng.randomize()
+	# Mapa armado a mano en el editor (mazmorra_editor.tscn): no se genera nada, se usan sus salas.
+	var placed := get_tree().get_nodes_in_group("run_rooms")
+	if not placed.is_empty():
+		_use_placed_rooms(placed)
+		super._collect_rooms()
+		return
+	var holder := Node2D.new()
+	holder.name = "Salas"
+	add_child(holder)
+	var placed_rooms: Dictionary = {}
+	for entry in DungeonGenerator.generate(_rng, enemy_rooms):
+		var data := entry["data"] as RoomData
+		if data == null or data.scene == null:
+			push_error("DungeonManager: falta la sala '%s' (revisá las carpetas de salas)." % entry["kind"])
+			continue
+		var room := data.scene.instantiate() as Room
+		if room == null:
+			continue
+		var coord: Vector2i = entry["coord"]
+		room.grid_coord = coord
+		_kind[coord] = entry["kind"]
+		_wave[coord] = entry["wave"]
+		placed_rooms[coord] = room
+	_place_flush(placed_rooms)
+	for room: Room in placed_rooms.values():
+		holder.add_child(room)
+	super._collect_rooms()
+
+
+## Salas pegadas, sin separación: la columna central sube desde la sala de inicio (su piso en y = 0)
+## y las salas laterales se pegan al costado de su sala, alineadas por abajo.
+func _place_flush(rooms: Dictionary) -> void:
+	var column: Array = rooms.keys().filter(func(c: Vector2i) -> bool: return c.x == 0)
+	column.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y > b.y)
+	var bottom := 0.0
+	for coord: Vector2i in column:
+		var room: Room = rooms[coord]
+		room.position = Vector2(0.0, bottom - room.size.y)
+		bottom = room.position.y
+	for coord: Vector2i in rooms:
+		if coord.x == 0:
+			continue
+		var room: Room = rooms[coord]
+		var host: Room = rooms.get(Vector2i(0, coord.y))
+		if host == null:
+			continue
+		var host_bottom := host.position.y + host.size.y
+		var x := -room.size.x if coord.x < 0 else host.position.x + host.size.x
+		room.position = Vector2(x, host_bottom - room.size.y)
+
+
+const KIND_BY_ROOM := {"main": "inicio", "normal": "enemigos", "boss": "final", "shop": "tienda", "treasure": "tesoro"}
+
+
+## Salas ya puestas en la escena: el tipo sale del `kind` de la sala; la oleada de las salas de
+## enemigos es el metadato "wave" de la sala (Inspector > Metadata) o, si no tiene, una al azar.
+func _use_placed_rooms(rooms: Array) -> void:
+	var ids := DungeonGenerator.all_wave_ids()
+	for node in rooms:
+		var room := node as Room
+		var kind: String = KIND_BY_ROOM.get(room.kind, "enemigos")
+		_kind[room.grid_coord] = kind
+		if kind == "enemigos" and not ids.is_empty():
+			_wave[room.grid_coord] = room.get_meta("wave", ids[_rng.randi() % ids.size()])
+
+
+## En vez del WaveDirector (fases) se usa el DungeonDirector.
+func _setup_waves() -> void:
+	_dungeon = DungeonDirector.new()
+	_dungeon.name = "DirectorMazmorra"
+	_dungeon.spawn_delay = spawn_delay
+	_dungeon.spawn_marker_scale = spawn_marker_scale
+	_dungeon.spawn_marker_texture = spawn_marker_texture
+	add_child(_dungeon)
+	room_changed.connect(_on_room_changed)
+	_build_timer_label()
+	_build_lava()
+
+
+func _is_special(coord: Vector2i) -> bool:
+	var k: String = _kind.get(coord, "")
+	return k == "tienda" or k == "tesoro"
+
+
+## Abierta si hay sala del otro lado, salvo: la sala en combate (todo cerrado) y, durante el
+## escape, las puertas que llevan a/desde la tienda y la sala del tesoro.
+func _refresh_doors() -> void:
+	if not is_inside_tree():
+		return
+	for coord: Vector2i in layout:
+		var room: Room = layout[coord]
+		if not is_instance_valid(room) or not room.is_inside_tree():
+			continue
+		for door in room.doors():
+			var target: Vector2i = coord + door.direction()
+			var ok := layout.has(target)
+			if ok and room == _locked_room:
+				ok = false
+			if ok and _escaping and (_is_special(coord) or _is_special(target)):
+				ok = false
+			door.open = ok
+
+
+# ---------------------------------------------------------------- Salas
+
+func _on_room_changed(room: Room) -> void:
+	var coord := room.grid_coord
+	match _kind.get(coord, ""):
+		"enemigos":
+			_enter_enemy_room(coord, room)
+		"final":
+			_enter_final_room(room)
+		"inicio":
+			if _escaping:
+				_escape_success(room)
+
+
+func _enter_enemy_room(coord: Vector2i, room: Room) -> void:
+	var wave_id: String = _wave.get(coord, "")
+	if wave_id == "":
+		return
+	if _escaping:
+		# Durante el escape los enemigos vuelven a aparecer, pero sin cerrar las puertas
+		if not _escape_spawned.has(coord):
+			_escape_spawned[coord] = true
+			_dungeon.spawn_wave(room, wave_id, false)
+		return
+	if _spawned.has(coord):
+		return
+	_spawned[coord] = true
+	_locked_room = room
+	_refresh_doors()
+	await _dungeon.spawn_wave(room, wave_id, true)
+	if not is_inside_tree():
+		return
+	if _locked_room == room:
+		_locked_room = null
+	_refresh_doors()
+
+
+## Primera vez en la sala final: sale el trago del altar
+func _enter_final_room(room: Room) -> void:
+	if _drink_spawned:
+		return
+	_drink_spawned = true
+	var altar := room.get_node_or_null("Altar") as Node2D
+	var pos := altar.position if altar != null else Vector2(room.size.x * 0.5, room.size.y - 160.0)
+	var drink := REWARD_DRINK_SCENE.instantiate() as TragoPickup
+	drink.position = pos + Vector2(0.0, -20.0)
+	room.add_child(drink)
+	drink.drunk.connect(_start_escape)
+
+
+## La caja de Pandora (sala del tesoro): una oleada suelta que cierra las puertas hasta matarlos a todos
+func start_event_wave(room: Room) -> bool:
+	if _dungeon == null or _busy or _locked_room != null:
+		return false
+	var ids := DungeonGenerator.all_wave_ids()
+	if ids.is_empty():
+		return false
+	_busy = true
+	_locked_room = room
+	_refresh_doors()
+	await _dungeon.spawn_wave(room, ids[_rng.randi() % ids.size()], true)
+	_busy = false
+	if not is_inside_tree():
+		return false
+	if _locked_room == room:
+		_locked_room = null
+	_refresh_doors()
+	return true
+
+
+# ---------------------------------------------------------------- Escape (trago + lava)
+
+func _start_escape() -> void:
+	if _escaping:
+		return
+	_escaping = true
+	_escape_left = escape_time
+	_escape_spawned.clear()
+	# Se vuelven a soltar los enemigos de las salas (la sala actual no, está vacía)
+	_locked_room = null
+	_refresh_doors()
+	# Lava: desde el techo de la sala más alta hasta el piso de la sala de inicio
+	var top_y := INF
+	var bottom_y := -INF
+	var min_x := INF
+	var max_x := -INF
+	for coord: Vector2i in layout:
+		var room: Room = layout[coord]
+		top_y = minf(top_y, room.global_position.y)
+		bottom_y = maxf(bottom_y, room.global_position.y + room.size.y)
+		min_x = minf(min_x, room.global_position.x)
+		max_x = maxf(max_x, room.global_position.x + room.size.x)
+	_lava_top = top_y
+	_lava_bottom = bottom_y
+	_lava_front = top_y
+	# El rect empieza un poco más arriba para que ya haya lava sobre la sala final
+	_lava.position = Vector2(min_x - 1500.0, top_y - 800.0)
+	_lava.size = Vector2(max_x - min_x + 3000.0, bottom_y - top_y + 1000.0)
+	var mat := _lava.material as ShaderMaterial
+	mat.set_shader_parameter("rect_size", _lava.size)
+	mat.set_shader_parameter("level_px", 800.0)
+	_lava.modulate.a = 1.0
+	_lava.show()
+	_timer_label.show()
+
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	if not _escaping or get_tree().paused:
+		return
+	_escape_left = maxf(_escape_left - delta, 0.0)
+	var progress := 1.0 - _escape_left / escape_time
+	_lava_front = lerpf(_lava_top, _lava_bottom, progress)
+	(_lava.material as ShaderMaterial).set_shader_parameter("level_px", _lava_front - _lava.position.y)
+	_timer_label.text = "VOLVÉ A LA SALA DE INICIO  %d" % ceili(_escape_left)
+	# La lava ocupa todo lo que está por encima del frente
+	if _player != null and not _player.is_dead and _player.global_position.y < _lava_front:
+		_player.die()
+
+
+func _escape_success(room: Room) -> void:
+	_escaping = false
+	_timer_label.hide()
+	var tween := create_tween()
+	tween.tween_property(_lava, "modulate:a", 0.0, 0.6)
+	tween.tween_callback(_lava.hide)
+	_refresh_doors()
+	if _portal_spawned:
+		return
+	_portal_spawned = true
+	# El mismo portal al jefe del modo normal
+	var portal := BossPortal.new()
+	portal.name = "PortalJefe"
+	portal.position = Vector2(room.size.x * 0.5, room.size.y - 134.0)
+	portal.entered.connect(_on_boss_portal_entered)
+	room.add_child(portal)
+
+
+# ---------------------------------------------------------------- Interfaz
+
+func _build_timer_label() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 20
+	add_child(layer)
+	_timer_label = Label.new()
+	_timer_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_timer_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_timer_label.position.y = 14
+	_timer_label.add_theme_font_size_override("font_size", 28)
+	_timer_label.add_theme_constant_override("outline_size", 8)
+	_timer_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_timer_label.add_theme_color_override("font_color", Color(1.0, 0.6, 0.25))
+	_timer_label.hide()
+	layer.add_child(_timer_label)
+
+
+func _build_lava() -> void:
+	_lava = ColorRect.new()
+	_lava.name = "BarreraLava"
+	_lava.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lava.z_index = 50
+	var mat := ShaderMaterial.new()
+	mat.shader = LAVA_SHADER
+	_lava.material = mat
+	_lava.hide()
+	add_child(_lava)

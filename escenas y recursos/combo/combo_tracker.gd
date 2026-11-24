@@ -25,11 +25,11 @@ signal time_reduced(time_left: float)
 
 ## Rangos según la cantidad de kills (de mayor a menor)
 const RANKS := [
-	{"min": 12, "rank": "S"},
-	{"min": 8, "rank": "A"},
-	{"min": 5, "rank": "B"},
-	{"min": 3, "rank": "C"},
-	{"min": 1, "rank": "D"},
+	{"min": 12, "rank": "E"},
+	{"min": 8, "rank": "M"},
+	{"min": 5, "rank": "O"},
+	{"min": 3, "rank": "I"},
+	{"min": 1, "rank": "C"},
 ]
 
 ## Segundos que dura el combo desde el último kill (la barra se llena hasta acá con cada kill)
