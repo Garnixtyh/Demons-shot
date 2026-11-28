@@ -129,7 +129,7 @@ func _collect_rooms() -> void:
 	_refresh_doors()
 
 
-## Una puerta está abierta si hay sala del otro lado y no hay oleadas en curso.
+## Sin sala del otro lado = pared; con sala: abierta, o cerrada si hay oleadas en curso.
 func _refresh_doors() -> void:
 	if not is_inside_tree():
 		return
@@ -138,7 +138,12 @@ func _refresh_doors() -> void:
 		if not is_instance_valid(room) or not room.is_inside_tree():
 			continue
 		for door in room.doors():
-			door.open = layout.has(coord + door.direction()) and not _doors_locked
+			if not layout.has(coord + door.direction()):
+				door.state = RoomDoor.State.NO_ROOM
+			elif _doors_locked:
+				door.state = RoomDoor.State.CLOSED
+			else:
+				door.state = RoomDoor.State.OPEN
 
 
 # ---------------------------------------------------------------- Fases y oleadas

@@ -9,9 +9,10 @@ size = Vector2(256, 24)
 collision_layer = 4
 collision_mask = 0
 script = ExtResource("1")
+color = Color(0.5497381, 0.40018785, 0.25030932, 0)
 
 [node name="Visual" type="Polygon2D" parent="." unique_id=1683232983]
-color = Color(0.55, 0.4, 0.25, 1)
+color = Color(0.5497381, 0.40018785, 0.25030932, 0)
 polygon = PackedVector2Array(-128, -12, 128, -12, 128, 12, -128, 12)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=20359594]

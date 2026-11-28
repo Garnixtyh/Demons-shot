@@ -107,7 +107,6 @@ tile_set = SubResource("TileSet_eo3sv")
 [node name="PuertaDer" parent="." unique_id=537282099 instance=ExtResource("2_door")]
 position = Vector2(1248, 766)
 side = 1
-entry_offset = Vector2(-130, 86.33)
 
 [node name="PuertaIzq" parent="." unique_id=791918189 instance=ExtResource("2_door")]
 position = Vector2(31, 767)
