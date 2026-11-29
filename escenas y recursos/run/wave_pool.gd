@@ -20,7 +20,7 @@ const ENEMIES := {
 ## Clave = número de fase. Si una fase no tiene lista, se usa la última que sí tenga.
 const WAVES_BY_PHASE := {
 	1: {
-		"oleada0001": [["pollito", Vector2(520, 100)], ["pollito", Vector2(720, 100)], ["velador", Vector2(1000, 300)], ["velador", Vector2(200, 300)], ],
+		"oleada0001": [["pollito", Vector2(520, 100)], ["pollito", Vector2(720, 100)], ["velador", Vector2(350, 600)], ["velador", Vector2(900, 600)], ],
 		"oleada0003": [["cangrejo", Vector2(150, 600)], ["cangrejo", Vector2(500, 600)],["pollito", Vector2(520, 100)], ["pollito", Vector2(720, 100)], ],
 		"oleada0002": [["pollito", Vector2(420, 600)],["cangrejo", Vector2(320, 300)], ["cangrejo", Vector2(800, 300)], ["pollito", Vector2(620, 600)],["pollito", Vector2(820, 600)],],
 	},

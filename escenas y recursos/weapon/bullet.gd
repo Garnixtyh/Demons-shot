@@ -8,6 +8,18 @@ extends Area2D
 signal hit_target(target: Node)
 
 const PoisonEffect := preload("poison_effect.gd")
+## Animación de impacto por defecto (PLACEHOLDER para las balas que no tienen la suya)
+const IMPACT_PLACEHOLDER := preload("res://sprites/band/band_efecto_bala.png")
+
+## Animación al impactar: hoja de sprites en horizontal (sin textura = placeholder de arriba)
+@export_group("Impacto")
+@export var impact_texture: Texture2D
+## Cuadros de la hoja (en una fila)
+@export var impact_frames: int = 5
+@export var impact_fps: float = 24.0
+## Escala del efecto (se multiplica por la escala de la bala)
+@export var impact_scale: float = 0.5
+@export_group("")
 
 var damage: float = 20.0
 var speed: float = 900.0
@@ -45,6 +57,8 @@ func _physics_process(delta: float) -> void:
 	global_position += transform.x * speed * delta
 	lifetime -= delta
 	if lifetime <= 0.0:
+		# Se le acabó el tiempo de vida: también muestra la animación de impacto
+		_spawn_impact()
 		queue_free()
 
 
@@ -57,6 +71,8 @@ func _on_body_entered(body: Node2D) -> void:
 	if visual_only:
 		if explosion_radius > 0.0:
 			_spawn_explosion_visual(global_position)
+		else:
+			_spawn_impact()
 		queue_free()
 		return
 	if body.has_method("take_damage"):
@@ -70,7 +86,24 @@ func _on_body_entered(body: Node2D) -> void:
 		hide()
 		set_deferred("monitoring", false)
 	else:
+		_spawn_impact()
 		queue_free()
+
+
+## Animación de impacto: reproduce la hoja de sprites una vez en el punto del choque y se borra
+func _spawn_impact() -> void:
+	var fx := Sprite2D.new()
+	fx.texture = impact_texture if impact_texture != null else IMPACT_PLACEHOLDER
+	fx.hframes = maxi(impact_frames, 1)
+	fx.z_index = 10
+	fx.scale = global_scale * impact_scale
+	get_tree().current_scene.add_child(fx)
+	fx.global_position = global_position
+	fx.global_rotation = global_rotation
+	var last := fx.hframes - 1
+	var tween := fx.create_tween()
+	tween.tween_property(fx, "frame", last, float(fx.hframes) / maxf(impact_fps, 1.0))
+	tween.tween_callback(fx.queue_free)
 
 
 ## true si `target` es un jugador del mismo equipo que quien disparó.

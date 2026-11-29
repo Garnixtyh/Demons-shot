@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://c7ob8iroqlgxn" path="res://escenas y recursos/weapon/bullet.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://c646mwwa7aede" path="res://sprites/band/band_bala.png" id="2_7ssst"]
+[ext_resource type="Texture2D" uid="uid://bla2o2u0vai3b" path="res://sprites/band/band_efecto_bala.png" id="3_impact"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_7ssst"]
 radius = 5.0
@@ -11,6 +12,7 @@ height = 14.0
 position = Vector2(9, 0)
 collision_layer = 0
 script = ExtResource("1")
+impact_texture = ExtResource("3_impact")
 
 [node name="BandBala" type="Sprite2D" parent="." unique_id=1497377145]
 position = Vector2(-8, 0)

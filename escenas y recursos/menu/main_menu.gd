@@ -231,6 +231,7 @@ func _list_images() -> Array[String]:
 	return paths
 
 
+
 # ---------------------------------------------------------------- Botones
 
 func _build_buttons() -> void:
