@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://escenas y recursos/run/run_procedular/debug_manager.gd" id="1_run"]
+[ext_resource type="Script" path="res://escenas y recursos/run/run_procedular/debug/debug_manager.gd" id="1_run"]
 [ext_resource type="Texture2D" uid="uid://cqibadk0qq7lq" path="res://sprites/penta_spawn.png" id="2_2s6ut"]
 [ext_resource type="PackedScene" uid="uid://y3ha8g8fbhua" path="res://escenas y recursos/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://escenas y recursos/hud/stats_hud.tscn" id="3_hud"]

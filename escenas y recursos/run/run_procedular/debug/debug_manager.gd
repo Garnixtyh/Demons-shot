@@ -5,8 +5,8 @@ extends DungeonManager
 ##   8  = reinicia la sala      F5 = vuelve al menú de pruebas
 
 ## El menú se busca en la carpeta debug/ al lado de este script y, si no está, en la misma carpeta
-static func menu_scene() -> String:
-	var dir: String = DebugManager.resource_path.get_base_dir()
+func debug_menu_path() -> String:
+	var dir: String = (get_script() as Script).resource_path.get_base_dir()
 	for path in [dir + "/debug/debug_menu.tscn", dir + "/debug_menu.tscn", dir.get_base_dir() + "/debug/debug_menu.tscn"]:
 		if ResourceLoader.exists(path):
 			return path
@@ -18,7 +18,7 @@ func _make_plan() -> Array[Dictionary]:
 	var plan: Array[Dictionary] = []
 	if DebugSession.room == null:
 		# Se abrió la escena sin pasar por el menú
-		get_tree().change_scene_to_file.call_deferred(menu_scene())
+		get_tree().change_scene_to_file.call_deferred(debug_menu_path())
 		return plan
 	plan.append({
 		"coord": Vector2i.ZERO,
@@ -33,7 +33,9 @@ func _setup_waves() -> void:
 	super._setup_waves()
 	if DebugSession.room == null:
 		return
-	add_child(DebugKeys.new())
+	var keys := DebugKeys.new()
+	keys.menu_path = debug_menu_path()
+	add_child(keys)
 	var layer := CanvasLayer.new()
 	layer.layer = 19
 	add_child(layer)
@@ -49,6 +51,8 @@ func _setup_waves() -> void:
 
 ## Teclas del modo debug; funcionan aunque el juego esté en pausa
 class DebugKeys extends Node:
+	var menu_path: String = ""
+
 	func _ready() -> void:
 		process_mode = Node.PROCESS_MODE_ALWAYS
 
@@ -62,4 +66,4 @@ class DebugKeys extends Node:
 				get_tree().reload_current_scene()
 			KEY_F5:
 				get_tree().paused = false
-				get_tree().change_scene_to_file(DebugManager.menu_scene())
+				get_tree().change_scene_to_file(menu_path)

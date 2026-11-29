@@ -211,13 +211,13 @@ func _update_sprite() -> void:
 
 ## Sprite de puerta abierta/cerrada según a qué sala conecta
 func _texture_for_state() -> Texture2D:
-	var is_open := state == State.OPEN
+	var opened := state == State.OPEN
 	match link:
 		"treasure":
-			return open_treasure_texture if is_open else closed_treasure_texture
+			return open_treasure_texture if opened else closed_treasure_texture
 		"shop":
-			return open_shop_texture if is_open else closed_shop_texture
-	return open_texture if is_open else closed_texture
+			return open_shop_texture if opened else closed_shop_texture
+	return open_texture if opened else closed_texture
 
 
 ## Tipo de enlace de una puerta: el de la sala del tesoro o tienda que toque (la propia o la vecina)
