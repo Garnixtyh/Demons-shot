@@ -16,7 +16,7 @@ rotation = 1.5707964
 collision_layer = 0
 script = ExtResource("1_door")
 side = 2
-entry_offset = Vector2(98, 0)
+entry_offset = Vector2(120, 0)
 
 [node name="Sprite" type="Sprite2D" parent="." unique_id=1341391504]
 scale = Vector2(1, 0.75)

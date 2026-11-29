@@ -145,4 +145,4 @@ position = Vector2(382, -256)
 position = Vector2(-384, -256)
 
 [node name="Inicio" type="Marker2D" parent="." unique_id=1618893892]
-position = Vector2(133, 661)
+position = Vector2(638, 642)
