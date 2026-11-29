@@ -30,6 +30,43 @@ static func generate(rng: RandomNumberGenerator, enemy_rooms: int) -> Array[Dict
 	return plan
 
 
+## Arma el piso a partir de una grilla de texto de DungeonLayouts (I, F, N, T, S).
+## Las coordenadas quedan relativas a la sala de inicio, que es (0,0). Devuelve [] si no tiene inicio.
+static func from_layout(rng: RandomNumberGenerator, rows: Array) -> Array[Dictionary]:
+	var cells: Array = []
+	var start := Vector2i(-1, -1)
+	for r in rows.size():
+		var line: String = rows[r]
+		for c in line.length():
+			var ch := line[c]
+			if ch == "." or ch == " ":
+				continue
+			cells.append([Vector2i(c, r), ch])
+			if ch == "I":
+				start = Vector2i(c, r)
+	var plan: Array[Dictionary] = []
+	if start.x < 0:
+		return plan
+	var pool := load_pool(DIR_SALAS)
+	var last: RoomData = null
+	for cell in cells:
+		var coord: Vector2i = cell[0] - start
+		match cell[1]:
+			"I":
+				plan.append(_entry(coord, "inicio", special("inicio"), rng))
+			"F":
+				plan.append(_entry(coord, "final", special("final"), rng))
+			"T":
+				plan.append(_entry(coord, "tesoro", special("tesoro"), rng))
+			"S":
+				plan.append(_entry(coord, "tienda", special("tienda"), rng))
+			"N":
+				var data := _pick_room(pool, last, rng)
+				last = data
+				plan.append(_entry(coord, "enemigos", data, rng))
+	return plan
+
+
 static func _entry(coord: Vector2i, kind: String, data: RoomData, rng: RandomNumberGenerator) -> Dictionary:
 	var wave := ""
 	if kind == "enemigos" and data != null and not data.waves.is_empty():

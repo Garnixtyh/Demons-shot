@@ -15,6 +15,9 @@ extends RunManager
 @export_group("Mazmorra")
 ## Cantidad de salas de enemigos en el piso
 @export var enemy_rooms: int = 6
+## Probabilidad (0-1) de que la run use uno de los pisos predeterminados (DungeonLayouts);
+## si no, se arma el piso procedural (torre vertical). 1 = siempre uno predeterminado.
+@export_range(0.0, 1.0, 0.05) var preset_chance: float = 1.0
 ## Segundos que tarda la lava en bajar desde la sala final hasta la sala de inicio
 @export var escape_time: float = 90.0
 
@@ -57,7 +60,7 @@ func _collect_rooms() -> void:
 	holder.name = "Salas"
 	add_child(holder)
 	var placed_rooms: Dictionary = {}
-	for entry in DungeonGenerator.generate(_rng, enemy_rooms):
+	for entry in _make_plan():
 		var data := entry["data"] as RoomData
 		if data == null or data.scene == null:
 			push_error("DungeonManager: falta la sala '%s' (revisá las carpetas de salas)." % entry["kind"])
@@ -76,26 +79,43 @@ func _collect_rooms() -> void:
 	super._collect_rooms()
 
 
-## Salas pegadas, sin separación: la columna central sube desde la sala de inicio (su piso en y = 0)
-## y las salas laterales se pegan al costado de su sala, alineadas por abajo.
+## Al empezar la run: un piso predeterminado al azar (o el procedural, según preset_chance)
+func _make_plan() -> Array[Dictionary]:
+	if not DungeonLayouts.LAYOUTS.is_empty() and _rng.randf() < preset_chance:
+		var rows: Array = DungeonLayouts.LAYOUTS[_rng.randi() % DungeonLayouts.LAYOUTS.size()]
+		var plan := DungeonGenerator.from_layout(_rng, rows)
+		if not plan.is_empty():
+			return plan
+		push_warning("DungeonManager: el piso predeterminado no tiene sala de inicio (I).")
+	return DungeonGenerator.generate(_rng, enemy_rooms)
+
+
+## Salas pegadas, sin separación, sobre la grilla: cada fila tiene el alto de su sala más alta y
+## cada sala queda alineada por abajo. La tienda se pega a la izquierda de su celda y la sala del
+## tesoro a la derecha, así tocan a la sala de al lado.
 func _place_flush(rooms: Dictionary) -> void:
-	var column: Array = rooms.keys().filter(func(c: Vector2i) -> bool: return c.x == 0)
-	column.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y > b.y)
-	var bottom := 0.0
-	for coord: Vector2i in column:
-		var room: Room = rooms[coord]
-		room.position = Vector2(0.0, bottom - room.size.y)
-		bottom = room.position.y
+	var cell_w := 0.0
+	var row_h: Dictionary = {}
 	for coord: Vector2i in rooms:
-		if coord.x == 0:
-			continue
 		var room: Room = rooms[coord]
-		var host: Room = rooms.get(Vector2i(0, coord.y))
-		if host == null:
-			continue
-		var host_bottom := host.position.y + host.size.y
-		var x := -room.size.x if coord.x < 0 else host.position.x + host.size.x
-		room.position = Vector2(x, host_bottom - room.size.y)
+		cell_w = maxf(cell_w, room.size.x)
+		row_h[coord.y] = maxf(row_h.get(coord.y, 0.0), room.size.y)
+	var row_ys: Array = row_h.keys()
+	row_ys.sort()
+	var row_top: Dictionary = {}
+	var y := 0.0
+	for ry: int in row_ys:
+		row_top[ry] = y
+		y += row_h[ry]
+	# La sala de inicio (0,0) queda con su origen en x = 0
+	for coord: Vector2i in rooms:
+		var room: Room = rooms[coord]
+		var cell_x := coord.x * cell_w
+		var x := cell_x + (cell_w - room.size.x) * 0.5
+		match _kind.get(coord, ""):
+			"tienda": x = cell_x
+			"tesoro": x = cell_x + cell_w - room.size.x
+		room.position = Vector2(x, row_top[coord.y] + row_h[coord.y] - room.size.y)
 
 
 const KIND_BY_ROOM := {"main": "inicio", "normal": "enemigos", "boss": "final", "shop": "tienda", "treasure": "tesoro"}
@@ -142,7 +162,9 @@ func _refresh_doors() -> void:
 			continue
 		for door in room.doors():
 			var target: Vector2i = coord + door.direction()
-			var ok := layout.has(target)
+			# Solo se abre si del otro lado hay una sala que también tiene la puerta que corresponde
+			var other: Room = layout.get(target)
+			var ok := other != null and other.door_for(-door.direction()) != null
 			if ok and room == _locked_room:
 				ok = false
 			if ok and _escaping and (_is_special(coord) or _is_special(target)):
