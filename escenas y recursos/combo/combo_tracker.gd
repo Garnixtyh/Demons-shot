@@ -3,14 +3,15 @@ extends Node
 ## Combo de kills estilo Pizza Tower. Es hijo del jugador (lo crea player.gd).
 ##
 ## - Cada enemigo que muere suma al combo y le suma tiempo a la barra (kill_time_bonus).
-## - Cada kill vale (puntos_por_kill × número de kill dentro del combo): 1, 2, 3, 4...
-##   así un combo de 5 kills da 1+2+3+4+5 = 15 puntos. Más kills seguidos = mucho más premio.
+## - Cada kill da sus puntos DIRECTO al score (player.add_points): `points_per_kill` (1 por enemigo),
+##   multiplicados por `combo_multiplier` (x2) si el combo ya estaba activo al matarlo.
 ## - Cada golpe a un enemigo (aunque no lo mate) suma tiempo a la barra, hasta `max_time`
 ##   (que es más que el tiempo base: así, mientras seguís pegando, el combo aguanta más).
-## - Cuando la barra de tiempo se acaba, el combo TERMINA y se cobran los puntos
-##   (player.add_points) para gastarlos en la tienda. También se ve un RANGO (D a S).
+## - Cuando la barra de tiempo se acaba, el combo TERMINA (los puntos ya se cobraron kill a kill).
+##   También se ve un RANGO (D a S).
 ## - Si el jugador recibe daño, la barra pierde `damage_time_penalty` segundos (si llega a 0 el combo
-##   termina y se cobra igual). Si el jugador muere, el combo se ROMPE y se pierde lo acumulado.
+##   termina). Si el jugador muere, el combo se ROMPE (no se pierden puntos).
+## - `manual_hold` pausa la barra (lo usa el RunManager en la tienda, la sala del tesoro y al cambiar de sala).
 ##
 ## Los enemigos avisan con get_tree().call_group("players", "register_kill", self).
 
@@ -40,13 +41,15 @@ const RANKS := [
 @export var max_time: float = 5.0
 ## Segundos que suma a la barra cada kill (con el combo ya activo), hasta max_time
 @export var kill_time_bonus: float = 1.0
-## Puntos base por kill (se multiplican por el número de kill dentro del combo)
-@export var points_per_kill: int = 2
+## Puntos que da cada enemigo al morir (van directo al score)
+@export var points_per_kill: int = 1
+## Multiplicador de puntos de los kills hechos con el combo ya activo (el combo duplica los puntos)
+@export var combo_multiplier: int = 2
 ## Segundos que pierde la barra cada vez que el jugador recibe daño
 @export var damage_time_penalty: float = 1.0
 
 var kills: int = 0
-## Puntos acumulados en este combo (se cobran al terminar)
+## Puntos ganados en este combo (solo informativo para el HUD: ya se sumaron al score)
 var pot: int = 0
 var time_left: float = 0.0
 var player: Node = null
@@ -54,6 +57,8 @@ var player: Node = null
 var _freeze_left: float = 0.0
 ## true mientras hay enemigos por aparecer (marca de spawn visible): la barra de tiempo se pausa
 var spawn_hold: bool = false
+## true mientras el combo está pausado a mano (tienda, sala del tesoro, cambio de sala)
+var manual_hold: bool = false
 
 ## FULL COMBO (rango "FC"), por RUN: al empezar la run se calcula cuántos enemigos van a aparecer en
 ## TODAS las fases y oleadas (fc_total). Hay que matarlos a todos en un único combo, sin cortarlo.
@@ -89,7 +94,7 @@ func _process(delta: float) -> void:
 	if _freeze_left > 0.0:
 		_freeze_left -= delta
 		return
-	if spawn_hold or _clear_hold:
+	if spawn_hold or _clear_hold or manual_hold:
 		return
 	time_left -= delta
 	if time_left <= 0.0:
@@ -105,7 +110,11 @@ func is_active() -> bool:
 func register_kill(extend_time: bool = true) -> void:
 	var was_active := kills > 0
 	kills += 1
-	pot += points_per_kill * kills
+	# Los puntos van directo al score; el combo duplica los de los kills hechos con el combo activo
+	var gained := points_per_kill * (combo_multiplier if was_active else 1)
+	pot += gained
+	if player != null and player.has_method("add_points"):
+		player.add_points(gained)
 	if fc_phase_open:
 		fc_kills += 1
 	if not extend_time:
@@ -197,13 +206,11 @@ func wave_cleared(is_phase_end: bool) -> void:
 		_clear_hold = false
 
 
-## Canjea todos los puntos del pozo (player.add_points) y lo deja en 0; el combo (kills) no se toca.
+## Los puntos ya se cobran en cada kill: acá solo se reinicia el contador del HUD (el combo no se toca).
+## Devuelve 0 (no hay nada que canjear).
 func _cash_phase_points() -> int:
-	var cashed := pot
-	if cashed > 0 and player != null and player.has_method("add_points"):
-		player.add_points(cashed)
 	pot = 0
-	return cashed
+	return 0
 
 
 static func rank_for(kill_count: int) -> String:
@@ -224,14 +231,9 @@ func on_player_hit() -> void:
 		time_reduced.emit(time_left)
 
 
-## Cobra YA los puntos acumulados del combo (player.add_points) sin terminarlo (carta The Fool).
-## El pozo no se toca: el combo sigue igual y al terminar cobra todo de nuevo. Devuelve lo cobrado.
+## (Carta The Fool) Ya no hay nada que cobrar: los puntos se suman directo en cada kill. Devuelve 0.
 func cash_out() -> int:
-	if kills <= 0 or pot <= 0:
-		return 0
-	if player != null and player.has_method("add_points"):
-		player.add_points(pot)
-	return pot
+	return 0
 
 
 ## Suma `amount` al contador "xN" del combo actual (carta The Hermit). No da puntos ni tiempo.
@@ -258,20 +260,18 @@ func is_frozen() -> bool:
 func break_combo() -> void:
 	if kills <= 0:
 		return
-	var lost := pot
 	var count := kills
 	_reset()
-	combo_broken.emit(count, lost)
+	# No se pierden puntos: ya estaban sumados al score
+	combo_broken.emit(count, 0)
 
 
-## Se acabó el tiempo: se cobran los puntos.
+## Se acabó el tiempo: el combo termina (los puntos ya se sumaron kill a kill).
 func _finish() -> void:
 	var count := kills
 	var points := pot
 	var rank := current_rank()
 	_reset()
-	if player != null and player.has_method("add_points"):
-		player.add_points(points)
 	combo_ended.emit(count, points, rank)
 
 

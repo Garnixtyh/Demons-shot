@@ -195,7 +195,8 @@ func _on_phase_points_cashed(points: int) -> void:
 
 
 func _on_combo_broken(kills: int, lost_points: int) -> void:
-	_show_banner("¡Combo roto! (x%d, -%d pts)" % [kills, lost_points], Color(1.0, 0.35, 0.35))
+	var extra := ", -%d pts" % lost_points if lost_points > 0 else ""
+	_show_banner("¡Combo roto! (x%d%s)" % [kills, extra], Color(1.0, 0.35, 0.35))
 
 
 func _show_banner(text: String, color: Color) -> void:

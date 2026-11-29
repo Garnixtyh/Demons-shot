@@ -17,8 +17,9 @@
 
 [node name="MazmorraEditor" type="Node2D" unique_id=1291253824]
 script = ExtResource("1_run")
-camera_zoom_multiplier = 1.2
+camera_zoom_multiplier = 1.05
 camera_follow_speed = 9.0
+spawn_delay = 0.5
 spawn_marker_texture = ExtResource("2_2s6ut")
 
 [node name="FondoParallax" parent="." unique_id=1933639021 instance=ExtResource("8_bg")]
@@ -43,15 +44,16 @@ position = Vector2(0, -2799)
 grid_coord = Vector2i(0, -3)
 
 [node name="SalaTesoro" parent="Salas" instance=ExtResource("r_treasure")]
-position = Vector2(-1280, -1359)
+position = Vector2(-1280, -1279)
 grid_coord = Vector2i(-1, -1)
 
 [node name="Tienda" parent="Salas" instance=ExtResource("r_shop")]
-position = Vector2(1280, -1834)
+position = Vector2(1280, -1828)
 grid_coord = Vector2i(1, -2)
 
 [node name="Player" parent="." unique_id=491440064 instance=ExtResource("2_player")]
 position = Vector2(640, 586)
+z_index = 5
 shift_ability = 0
 dash_flash_strength = 0.357
 dash_flash_color = Color(0.94509804, 0.40784314, 0.11764706, 1)

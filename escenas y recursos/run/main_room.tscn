@@ -25,10 +25,10 @@ size = Vector2(1280, 64)
 size = Vector2(1280, 64)
 
 [sub_resource type="RectangleShape2D" id="s2"]
-size = Vector2(64, 573)
+size = Vector2(64, 637)
 
 [sub_resource type="RectangleShape2D" id="s3"]
-size = Vector2(64, 580)
+size = Vector2(64, 643)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_q1l8o"]
 texture = ExtResource("3_dbtss")
@@ -60,10 +60,10 @@ metadata/_edit_use_anchors_ = true
 
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=555509424]
 position = Vector2(640, 639)
-tile_map_data = PackedByteArray("AAD2//j/AAAAAAAAAAAJAPj/AAAAAAAAAAD2//n/AAAAAAAAAAD2//r/AAAAAAAAAAD2//v/AAAAAAAAAAD2//z/AAAAAAAAAAD2//3/AAAAAAAAAAD2//7/AAAAAAAAAAAJAP7/AAAAAAAAAAAJAP3/AAAAAAAAAAAJAPz/AAAAAAAAAAAJAPv/AAAAAAAAAAAJAPr/AAAAAAAAAAAJAPn/AAAAAAAAAAD2////AAAAAAAAAAD2/wQAAAAAAAAAAAD3/wQAAAAAAAAAAAD4/wQAAAAAAAAAAAD5/wQAAAAAAAAAAAD6/wQAAAAAAAAAAAD7/wQAAAAAAAAAAAD8/wQAAAAAAAAAAAD9/wQAAAAAAAAAAAD+/wQAAAAAAAAAAAD//wQAAAAAAAAAAAAAAAQAAAAAAAAAAAABAAQAAAAAAAAAAAACAAQAAAAAAAAAAAADAAQAAAAAAAAAAAAEAAQAAAAAAAAAAAAFAAQAAAAAAAAAAAAGAAQAAAAAAAAAAAAHAAQAAAAAAAAAAAAIAAQAAAAAAAAAAAAJAAQAAAAAAAAAAAAJAP//AAAAAAAAAAD2//f/AAAAAAAAAAAJAPf/AAAAAAAAAAAJAPb/AAAAAAAAAAAIAPb/AAAAAAAAAAAHAPb/AAAAAAAAAAAGAPb/AAAAAAAAAAAFAPb/AAAAAAAAAAAEAPb/AAAAAAAAAAADAPb/AAAAAAAAAAACAPb/AAAAAAAAAAD8//b/AAAAAAAAAAD9//b/AAAAAAAAAAD+//b/AAAAAAAAAAD///b/AAAAAAAAAAAAAPb/AAAAAAAAAAABAPb/AAAAAAAAAAD7//b/AAAAAAAAAAD6//b/AAAAAAAAAAD5//b/AAAAAAAAAAD4//b/AAAAAAAAAAD3//b/AAAAAAAAAAD2//b/AAAAAAAAAAA=")
+tile_map_data = PackedByteArray("AAD2//j/AAAAAAAAAAAJAPj/AAAAAAAAAAD2//n/AAAAAAAAAAD2//r/AAAAAAAAAAD2//v/AAAAAAAAAAD2//z/AAAAAAAAAAD2//3/AAAAAAAAAAD2//7/AAAAAAAAAAAJAP7/AAAAAAAAAAAJAP3/AAAAAAAAAAAJAPz/AAAAAAAAAAAJAPv/AAAAAAAAAAAJAPr/AAAAAAAAAAAJAPn/AAAAAAAAAAD2////AAAAAAAAAAD2/wQAAAAAAAAAAAD3/wQAAAAAAAAAAAD4/wQAAAAAAAAAAAD5/wQAAAAAAAAAAAD6/wQAAAAAAAAAAAD7/wQAAAAAAAAAAAD8/wQAAAAAAAAAAAD9/wQAAAAAAAAAAAD+/wQAAAAAAAAAAAD//wQAAAAAAAAAAAAAAAQAAAAAAAAAAAABAAQAAAAAAAAAAAACAAQAAAAAAAAAAAADAAQAAAAAAAAAAAAEAAQAAAAAAAAAAAAFAAQAAAAAAAAAAAAGAAQAAAAAAAAAAAAHAAQAAAAAAAAAAAAIAAQAAAAAAAAAAAAJAAQAAAAAAAAAAAAJAP//AAAAAAAAAAD2//f/AAAAAAAAAAAJAPf/AAAAAAAAAAAJAPb/AAAAAAAAAAAIAPb/AAAAAAAAAAAHAPb/AAAAAAAAAAAGAPb/AAAAAAAAAAAFAPb/AAAAAAAAAAAEAPb/AAAAAAAAAAADAPb/AAAAAAAAAAACAPb/AAAAAAAAAAD8//b/AAAAAAAAAAD9//b/AAAAAAAAAAD+//b/AAAAAAAAAAD///b/AAAAAAAAAAAAAPb/AAAAAAAAAAABAPb/AAAAAAAAAAD7//b/AAAAAAAAAAD6//b/AAAAAAAAAAD5//b/AAAAAAAAAAD4//b/AAAAAAAAAAD3//b/AAAAAAAAAAD2//b/AAAAAAAAAAD2/wAAAAAAAAAAAAAJAAAAAAAAAAAAAAA=")
 tile_set = SubResource("TileSet_2s6ut")
 
-[node name="plataformas" type="StaticBody2D" parent="." unique_id=150215068]
+[node name="plataformas" type="Node2D" parent="." unique_id=1660399338]
 position = Vector2(640, 712)
 scale = Vector2(1.5, 1.5)
 
@@ -80,7 +80,6 @@ position = Vector2(256, -117.33322)
 position = Vector2(-256, -116.666504)
 
 [node name="Paredes" type="StaticBody2D" parent="." unique_id=852620337]
-visible = false
 position = Vector2(0, 214)
 
 [node name="Forma0" type="CollisionShape2D" parent="Paredes" unique_id=667689521]
@@ -92,11 +91,11 @@ position = Vector2(640, 713)
 shape = SubResource("s1")
 
 [node name="Forma2" type="CollisionShape2D" parent="Paredes" unique_id=638799639]
-position = Vector2(32, 137.5)
+position = Vector2(32, 169.5)
 shape = SubResource("s2")
 
 [node name="Forma3" type="CollisionShape2D" parent="Paredes" unique_id=1224746701]
-position = Vector2(1248, 134)
+position = Vector2(1248, 165.5)
 shape = SubResource("s3")
 
 [node name="TileMapLayer2" type="TileMapLayer" parent="." unique_id=1254948236]
@@ -105,11 +104,16 @@ tile_map_data = PackedByteArray("AAD3//7/AAAAAAAAAAD4//7/AAABAAAAAAD5//7/AAABAAA
 tile_set = SubResource("TileSet_eo3sv")
 
 [node name="PuertaDer" parent="." unique_id=537282099 instance=ExtResource("2_door")]
-position = Vector2(1248, 766)
+position = Vector2(1248, 798)
+rotation = 0.0
 side = 1
+entry_offset = Vector2(-98, 54.33)
 
 [node name="PuertaIzq" parent="." unique_id=791918189 instance=ExtResource("2_door")]
-position = Vector2(31, 767)
+position = Vector2(31, 799)
+rotation = 0.0
+side = 0
+entry_offset = Vector2(98, 54.33)
 
 [node name="Inicio" type="Marker2D" parent="." unique_id=1519193762]
 position = Vector2(639, 845)

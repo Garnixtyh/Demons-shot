@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://cu1j72pmr3pdh" path="res://escenas y recursos/run/room.gd" id="1_room"]
 [ext_resource type="PackedScene" uid="uid://d2oe85l10mdaw" path="res://escenas y recursos/run/door.tscn" id="2_door"]
 [ext_resource type="TileSet" uid="uid://dt30dwxmalfl0" path="res://sprites/tilemaps/calle_de tierra.tres" id="3_rps4m"]
-[ext_resource type="PackedScene" path="res://escenas y recursos/run/caja_pandora.tscn" id="4_caja"]
+[ext_resource type="PackedScene" uid="uid://bbfiiprwbt4ke" path="res://escenas y recursos/run/caja_pandora.tscn" id="4_caja"]
 
 [sub_resource type="RectangleShape2D" id="s0"]
 size = Vector2(1280, 64)
@@ -86,8 +86,10 @@ mouse_filter = 2
 color = Color(0.55, 0.42, 0.1, 1)
 
 [node name="PuertaDer" parent="." unique_id=1031053155 instance=ExtResource("2_door")]
-position = Vector2(1248, 528)
+position = Vector2(1248, 560)
+rotation = 0.0
 side = 1
+entry_offset = Vector2(-98, 54.33)
 
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=1640937241]
 position = Vector2(-123, -109)

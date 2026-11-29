@@ -30,8 +30,18 @@ void fragment() {
 @export var friction: float = 2200.0
 ## Multiplicador de aceleración/fricción en el aire (1.0 = igual que en el suelo)
 @export_range(0.0, 1.0) var air_control: float = 0.6
-## Qué hace el botón Shift: 0 = Dash, 1 = Parry. Online siempre es Dash (el parry no se replica)
-@export_enum("Dash", "Parry") var shift_ability: int = 1
+## Límite de velocidad horizontal (px/s): ninguna fuente (sprint, dash, retroceso...) lo supera
+@export var speed_limit: float = 780.0
+## Qué hace el botón Shift: 0 = Dash, 1 = Parry, 2 = Sprint. Online siempre es Dash (parry y sprint no se usan online)
+@export_enum("Dash", "Parry", "Sprint") var shift_ability: int = 1
+
+@export_group("Sprint (Shift)")
+## Con Shift = Sprint: manteniendo Shift y moviéndote, la velocidad sube hasta max_speed × este valor
+@export var sprint_max_multiplier: float = 1.5
+## Segundos manteniendo Shift para llegar al multiplicador máximo
+@export var sprint_ramp_time: float = 1.2
+## Segundos que tarda en volver a la velocidad normal al soltar Shift o frenar
+@export var sprint_decay_time: float = 0.3
 
 @export_group("Salto")
 ## Velocidad inicial del salto (negativa = hacia arriba)
@@ -236,6 +246,8 @@ var _parry_grace_timer: float = 0.0
 var _protection_sprite: Sprite2D
 var _is_dashing: bool = false
 var _is_parrying: bool = false
+## Multiplicador de velocidad actual del sprint (1.0 = velocidad base)
+var _sprint_factor: float = 1.0
 var _parry_timer: float = 0.0
 ## Enemigos/proyectiles ya parreados en este parry (cada uno una sola vez)
 var _parry_hits: Dictionary = {}
@@ -387,6 +399,7 @@ func _physics_process(delta: float) -> void:
 		_handle_ability_input()
 		_handle_consumable_input()
 		_handle_push_input(delta)
+	velocity.x = clampf(velocity.x, -speed_limit, speed_limit)
 	move_and_slide()
 	net_on_floor = is_on_floor()
 
@@ -396,7 +409,18 @@ func _handle_horizontal(delta: float) -> void:
 	var rate := acceleration if dir != 0.0 else friction
 	if not is_on_floor():
 		rate *= air_control
-	velocity.x = move_toward(velocity.x, dir * max_speed, rate * delta)
+	_update_sprint(dir, delta)
+	velocity.x = move_toward(velocity.x, dir * max_speed * _sprint_factor, rate * delta)
+
+
+## Sprint: mientras se mantiene Shift y te movés, el multiplicador sube de a poco hasta el máximo;
+## si soltás Shift o frenás, baja rápido a 1.0.
+func _update_sprint(dir: float, delta: float) -> void:
+	var extra := maxf(sprint_max_multiplier - 1.0, 0.0)
+	if uses_sprint() and dir != 0.0 and Input.is_action_pressed("dash"):
+		_sprint_factor = move_toward(_sprint_factor, 1.0 + extra, extra / maxf(sprint_ramp_time, 0.01) * delta)
+	else:
+		_sprint_factor = move_toward(_sprint_factor, 1.0, extra / maxf(sprint_decay_time, 0.01) * delta)
 
 
 func _handle_jump(delta: float) -> void:
@@ -619,6 +643,9 @@ func respawn() -> void:
 
 func _handle_dash_input() -> void:
 	if _is_dashing or _is_parrying or _dash_cooldown_timer > 0.0 or melee_active:
+		return
+	# Con Sprint, Shift no esquiva: solo acelera (ver _update_sprint)
+	if uses_sprint():
 		return
 	var use_parry := uses_parry()
 	if parry_blocked and use_parry:
@@ -1316,6 +1343,12 @@ func set_combo_spawn_hold(value: bool) -> void:
 		_combo.spawn_hold = value
 
 
+## Pausa o reanuda la barra de tiempo del combo (tienda, sala del tesoro y cambios de sala).
+func set_combo_pause(value: bool) -> void:
+	if _combo != null and is_multiplayer_authority():
+		_combo.manual_hold = value
+
+
 ## El WaveDirector avisa que apareció un enemigo (entra a la lista del full combo).
 func register_fc_spawn() -> void:
 	if _combo != null and is_multiplayer_authority():
@@ -1354,6 +1387,11 @@ func get_melee_cooldown_ratio() -> float:
 ## true si Shift hace parry (elegido en el inspector y solo en un jugador); si no, hace dash
 func uses_parry() -> bool:
 	return shift_ability == 1 and not LanNetwork.in_lobby
+
+
+## true si Shift es sprint (elegido en el inspector y solo en un jugador)
+func uses_sprint() -> bool:
+	return shift_ability == 2 and not LanNetwork.in_lobby
 
 
 ## 0 = parry listo, 1 = recién usado (para el HUD; solo si Shift es parry)

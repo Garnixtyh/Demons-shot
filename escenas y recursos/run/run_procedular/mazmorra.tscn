@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cqqrxgbxopfbs"]
 
-[ext_resource type="Script" path="res://escenas y recursos/run/run_procedular/dungeon_manager.gd" id="1_run"]
+[ext_resource type="Script" uid="uid://d27qytjxv1lm8" path="res://escenas y recursos/run/run_procedular/dungeon_manager.gd" id="1_run"]
 [ext_resource type="Texture2D" uid="uid://cqibadk0qq7lq" path="res://sprites/penta_spawn.png" id="2_2s6ut"]
 [ext_resource type="PackedScene" uid="uid://y3ha8g8fbhua" path="res://escenas y recursos/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://escenas y recursos/hud/stats_hud.tscn" id="3_hud"]
@@ -10,22 +10,27 @@
 
 [node name="Mazmorra" type="Node2D" unique_id=1291253824]
 script = ExtResource("1_run")
-camera_zoom_multiplier = 1.2
+camera_zoom_multiplier = 1.0
 camera_follow_speed = 9.0
+spawn_delay = 0.5
 spawn_marker_texture = ExtResource("2_2s6ut")
 
 [node name="FondoParallax" parent="." unique_id=1933639021 instance=ExtResource("8_bg")]
 metadata/_edit_lock_ = true
 
 [node name="Player" parent="." unique_id=491440064 instance=ExtResource("2_player")]
+z_index = 5
 position = Vector2(640, 586)
 shift_ability = 0
+sprint_max_multiplier = 1.7
+sprint_ramp_time = 0.5
+jump_velocity = -800.0
+coyote_time = 0.2
 dash_flash_strength = 0.357
 dash_flash_color = Color(0.94509804, 0.40784314, 0.11764706, 1)
 dash_ghost_color = Color(0.6313726, 0.07843137, 0.1826602, 0.7058824)
 melee_hitbox_size = Vector2(100, 84)
 melee_hitbox_offset = Vector2(0, 0)
-points = 1000
 
 [node name="StatsHud" parent="." unique_id=1885647811 instance=ExtResource("3_hud")]
 panel_position = Vector2(12, 270)

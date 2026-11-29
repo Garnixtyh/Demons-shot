@@ -4,7 +4,7 @@ extends Node
 ## WaveDirector). No lleva fases: el DungeonManager decide cuándo y en qué sala.
 
 ## Segundos que se ve la marca antes de que salga cada enemigo
-var spawn_delay: float = 1.2
+var spawn_delay: float = 0.5
 var spawn_marker_scale: Vector2 = Vector2.ONE
 var spawn_marker_texture: Texture2D = null
 

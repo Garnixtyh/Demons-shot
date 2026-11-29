@@ -116,6 +116,36 @@ func _place_flush(rooms: Dictionary) -> void:
 			"tienda": x = cell_x
 			"tesoro": x = cell_x + cell_w - room.size.x
 		room.position = Vector2(x, row_top[coord.y] + row_h[coord.y] - room.size.y)
+	# Tienda y sala del tesoro: su puerta queda a la misma altura que la de la sala de al lado
+	for coord: Vector2i in rooms:
+		var kind: String = _kind.get(coord, "")
+		if kind != "tienda" and kind != "tesoro":
+			continue
+		var is_shop := kind == "tienda"
+		var host: Room = rooms.get(coord + (Vector2i.LEFT if is_shop else Vector2i.RIGHT))
+		if host == null:
+			continue
+		var room: Room = rooms[coord]
+		var mine := _door_local_y(room, RoomDoor.Side.LEFT if is_shop else RoomDoor.Side.RIGHT)
+		var theirs := _door_local_y(host, RoomDoor.Side.RIGHT if is_shop else RoomDoor.Side.LEFT)
+		if not is_nan(mine) and not is_nan(theirs):
+			room.position.y = host.position.y + theirs - mine
+
+
+## Altura (en coordenadas de la sala) de su puerta del lado `side`. NAN si no tiene.
+## Se calcula a mano porque la sala todavía no está en el árbol.
+func _door_local_y(room: Room, side: RoomDoor.Side) -> float:
+	for node in room.find_children("*", "RoomDoor", true, false):
+		var door := node as RoomDoor
+		if door.side != side:
+			continue
+		var pos := Vector2.ZERO
+		var n: Node = door
+		while n != room and n != null:
+			pos = (n as Node2D).transform * pos
+			n = n.get_parent()
+		return pos.y
+	return NAN
 
 
 const KIND_BY_ROOM := {"main": "inicio", "normal": "enemigos", "boss": "final", "shop": "tienda", "treasure": "tesoro"}
@@ -164,12 +194,18 @@ func _refresh_doors() -> void:
 			var target: Vector2i = coord + door.direction()
 			# Solo se abre si del otro lado hay una sala que también tiene la puerta que corresponde
 			var other: Room = layout.get(target)
-			var ok := other != null and other.door_for(-door.direction()) != null
-			if ok and room == _locked_room:
+			var connected := other != null and other.door_for(-door.direction()) != null
+			if not connected:
+				# Sin sala de ese lado: sprite de puerta bloqueada
+				door.state = RoomDoor.State.NO_ROOM
+				continue
+			door.link = RoomDoor.link_for(room.kind, other.kind)
+			var ok := true
+			if room == _locked_room:
 				ok = false
 			if ok and _escaping and (_is_special(coord) or _is_special(target)):
 				ok = false
-			door.open = ok
+			door.state = RoomDoor.State.OPEN if ok else RoomDoor.State.CLOSED
 
 
 # ---------------------------------------------------------------- Salas

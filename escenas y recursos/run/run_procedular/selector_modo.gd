@@ -3,6 +3,7 @@ extends Control
 
 @export_file("*.tscn") var wave_scene: String = "res://escenas y recursos/run/mapa_run.tscn"
 @export_file("*.tscn") var dungeon_scene: String = "res://escenas y recursos/run/run_procedular/mazmorra.tscn"
+@export_file("*.tscn") var debug_scene: String = "res://escenas y recursos/run/run_procedular/debug/debug_menu.tscn"
 @export_file("*.tscn") var menu_scene: String = "res://escenas y recursos/menu/main_menu.tscn"
 
 
@@ -25,6 +26,7 @@ func _ready() -> void:
 	box.add_child(title)
 	_add_button(box, "Por oleada", wave_scene)
 	_add_button(box, "Mazmorra", dungeon_scene)
+	_add_button(box, "Debug (probar salas y oleadas)", debug_scene)
 	_add_button(box, "Volver", menu_scene)
 
 

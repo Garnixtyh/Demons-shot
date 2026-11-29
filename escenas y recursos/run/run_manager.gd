@@ -140,7 +140,9 @@ func _refresh_doors() -> void:
 		for door in room.doors():
 			if not layout.has(coord + door.direction()):
 				door.state = RoomDoor.State.NO_ROOM
-			elif _doors_locked:
+				continue
+			door.link = RoomDoor.link_for(room.kind, (layout[coord + door.direction()] as Room).kind)
+			if _doors_locked:
 				door.state = RoomDoor.State.CLOSED
 			else:
 				door.state = RoomDoor.State.OPEN
@@ -278,6 +280,8 @@ func _on_door_entered(door: RoomDoor, room: Room) -> void:
 ## Entra a la sala `coord`. `direction` = hacia dónde se movió el jugador (ZERO = arranque, sin deslizar).
 func _enter_room(coord: Vector2i, direction: Vector2i) -> void:
 	_transitioning = true
+	# El combo no corre mientras cambiás de sala (ni dentro de la tienda y la sala del tesoro)
+	get_tree().call_group("players", "set_combo_pause", true)
 	var old_room := current_room
 	var room: Room = layout[coord]
 	room.set_active(true)
@@ -320,6 +324,7 @@ func _enter_room(coord: Vector2i, direction: Vector2i) -> void:
 	# Un instante para no volver a disparar la puerta por la que se acaba de entrar
 	await get_tree().create_timer(0.25).timeout
 	_transitioning = false
+	get_tree().call_group("players", "set_combo_pause", room.kind == "shop" or room.kind == "treasure")
 	room_changed.emit(room)
 
 
