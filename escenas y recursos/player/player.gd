@@ -134,8 +134,6 @@ const PLATFORM_LAYER := 3
 @export_group("Plataformas y objetos")
 ## Segundos que ignora las plataformas al bajar con S
 @export var drop_through_time: float = 0.3
-## Distancia máxima (en píxeles) para empujar objetos con F
-@export var push_range: float = 130.0
 
 @export_group("Personaje")
 ## Personaje elegido. Define qué archivos usa: <carpeta>/<nombre>/<nombre>_stats.gd
@@ -330,6 +328,7 @@ func _ready() -> void:
 	_dash_sfx.load_paths(DASH_SOUNDS)
 	add_child(_dash_sfx)
 	_load_character()
+	_weapon.basic_damage_dealt.connect(_on_basic_damage_dealt)
 	_setup_ability()
 	_setup_passive()
 	spawn_position = global_position
@@ -398,7 +397,6 @@ func _physics_process(delta: float) -> void:
 	if not melee_active:
 		_handle_ability_input()
 		_handle_consumable_input()
-		_handle_push_input(delta)
 	velocity.x = clampf(velocity.x, -speed_limit, speed_limit)
 	move_and_slide()
 	net_on_floor = is_on_floor()
@@ -923,6 +921,13 @@ func _handle_ability_input() -> void:
 		_ability.try_activate()
 
 
+## El disparo básico dañó a un enemigo: carga la habilidad según la stat `charge_ratio`.
+## Solo el básico: el melee, las habilidades, el veneno y demás no cargan.
+func _on_basic_damage_dealt(amount: float) -> void:
+	if _ability != null and is_instance_valid(_ability) and _ability.has_method("add_charge"):
+		_ability.add_charge(amount * _weapon.stats.charge_ratio)
+
+
 # ---------------------------------------------------------------- Melee (clic derecho)
 
 func _create_melee() -> void:
@@ -978,12 +983,16 @@ func _update_melee(delta: float) -> void:
 		_melee_fx.visible = false
 
 
-## Daña a los enemigos que estén dentro de la zona del golpe (una vez por golpe cada uno)
+## Daña a los enemigos y manda a volar los objetos "pushables" (barriles, pava) que estén dentro
+## de la zona del golpe (una vez por golpe cada uno)
 func _melee_hit_check() -> void:
 	for body in _melee_area.get_overlapping_bodies():
-		if body == self or _melee_hit.has(body) or not body.is_in_group("enemies"):
+		if body == self or _melee_hit.has(body):
 			continue
-		if body.has_method("take_damage"):
+		if body.is_in_group("pushables") and body.has_method("knock"):
+			_melee_hit[body] = true
+			body.knock(melee_dir)
+		elif body.is_in_group("enemies") and body.has_method("take_damage"):
 			_melee_hit[body] = true
 			body.take_damage(melee_damage)
 
@@ -1484,19 +1493,6 @@ func _is_standing_on_platform() -> bool:
 	return false
 
 
-## F (mantener): empuja los objetos del grupo "pushables" que estén cerca.
-func _handle_push_input(delta: float) -> void:
-	if not Input.is_action_pressed("push"):
-		return
-	for node in get_tree().get_nodes_in_group("pushables"):
-		if not node.has_method("push"):
-			continue
-		var offset: Vector2 = node.global_position - global_position
-		if offset.length() > push_range:
-			continue
-		node.push(signf(offset.x), delta)
-
-
 # ---------------------------------------------------------------- Red (LAN)
 # Cada jugador es "dueño" de su personaje (autoridad = su peer id): él simula el movimiento,
 # la vida y la muerte, y las otras PCs reciben posición, velocidad y vida.
@@ -1633,7 +1629,6 @@ func _ensure_input_actions() -> void:
 	_add_action("consumable", [KEY_Q])
 	_add_action("drop_consumable", [KEY_CTRL])
 	_add_action("move_down", [KEY_S])
-	_add_action("push", [KEY_F])
 	_add_action("interact", [KEY_F])
 	if not InputMap.has_action("melee"):
 		InputMap.add_action("melee")

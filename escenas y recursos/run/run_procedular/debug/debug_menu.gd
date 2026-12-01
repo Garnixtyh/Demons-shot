@@ -6,6 +6,8 @@ extends Control
 const RUN_SCENE_NAME := "debug_run.tscn"
 const SELECTOR_SCENE := "res://escenas y recursos/run/run_procedular/selector_modo.tscn"
 const SPECIAL_IDS := ["inicio", "final", "tienda", "tesoro"]
+## Script donde se guardan las oleadas (WavePool). El botón "Recargar oleadas" lo vuelve a leer del disco.
+const WAVE_POOL_PATH := "res://escenas y recursos/run/wave_pool.gd"
 
 var _rooms: Array[RoomData] = []
 var _room_list: ItemList
@@ -107,6 +109,13 @@ func _build_ui() -> void:
 	back.add_theme_font_size_override("font_size", 24)
 	back.pressed.connect(func() -> void: get_tree().change_scene_to_file(SELECTOR_SCENE))
 	buttons.add_child(back)
+	var reload := Button.new()
+	reload.text = "Recargar oleadas"
+	reload.tooltip_text = "Vuelve a leer wave_pool.gd y las salas desde el disco (guardá el script antes)"
+	reload.custom_minimum_size = Vector2(240, 52)
+	reload.add_theme_font_size_override("font_size", 24)
+	reload.pressed.connect(_on_reload_waves)
+	buttons.add_child(reload)
 	buttons.add_child(_make_label("En la prueba:  8 = reiniciar la sala   ·   F5 = volver a este menú"))
 
 
@@ -180,3 +189,98 @@ func _on_play() -> void:
 			get_tree().change_scene_to_file(path)
 			return
 	push_error("DebugMenu: no encuentro %s (ni en %s ni en %s)." % [RUN_SCENE_NAME, dir, dir.get_base_dir()])
+
+
+## Vuelve a leer del disco wave_pool.gd (las oleadas) y los .tres de las salas (qué oleadas
+## tiene cada una), sin reiniciar el juego. Hay que guardar el script en el editor antes (Ctrl+S).
+## Si el script tiene un error, no se pisa nada y el menú sigue con las oleadas anteriores.
+func _on_reload_waves() -> void:
+	var source := FileAccess.get_file_as_string(WAVE_POOL_PATH)
+	if source.is_empty():
+		_info.text = "No pude leer %s (¿estás en un juego exportado?)" % WAVE_POOL_PATH
+		return
+	# Primero se prueba en un script aparte: si no compila, no se toca el WavePool en uso
+	# (sin la línea class_name, que si no choca con la clase global WavePool)
+	var test := GDScript.new()
+	test.source_code = source.replace("class_name WavePool", "")
+	if test.reload() != OK:
+		_info.text = "wave_pool.gd tiene un error: corregilo, guardalo y volvé a probar (mirá la consola)"
+		return
+	var script := load(WAVE_POOL_PATH) as GDScript
+	script.source_code = source
+	if script.reload() != OK:
+		_info.text = "No se pudo recargar wave_pool.gd (mirá la consola)"
+		return
+	# Los scripts que usan WavePool (DungeonGenerator, los directores...) guardan los valores viejos
+	# de sus constantes ya compilados: hay que recargarlos también, si no siguen viendo lo anterior.
+	var reloaded := _reload_wave_users()
+	_reload_room_resources()
+	# Se vuelve a armar el menú con lo nuevo, recordando la sala y la oleada elegidas
+	var room_id := ""
+	var index := _selected_room_index()
+	if index >= 0:
+		room_id = _rooms[index].id
+		DebugSession.wave_id = _selected_wave()
+	_load_rooms()
+	_room_list.clear()
+	var selected := 0
+	for i in _rooms.size():
+		_room_list.add_item("%s   [%s]" % [_rooms[i].id, _rooms[i].kind])
+		if _rooms[i].id == room_id:
+			selected = i
+	_room_list.select(selected)
+	_on_room_selected(selected)
+	_info.text = "Oleadas recargadas (%d scripts): %d en total   ·   %s" % [reloaded, DungeonGenerator.all_wave_ids().size(), _info.text]
+
+
+## Fuerza a releer del disco los .tres de las salas (guardan los ids de oleada de cada una)
+func _reload_room_resources() -> void:
+	for dir_path in [DungeonGenerator.DIR_SALAS, DungeonGenerator.DIR_ESPECIALES]:
+		for file in DirAccess.get_files_at(dir_path):
+			var clean := file.trim_suffix(".remap")
+			if clean.ends_with(".tres"):
+				ResourceLoader.load(dir_path + clean, "", ResourceLoader.CACHE_MODE_REPLACE)
+
+
+## Recarga desde el disco todos los .gd que nombran a WavePool (menos este menú, que está en uso).
+## Devuelve cuántos se recargaron. Los que tienen instancias vivas no se pueden recargar y se saltean.
+func _reload_wave_users() -> int:
+	var own_path: String = (get_script() as Script).resource_path
+	var count := 0
+	for path in _find_scripts("res://"):
+		if path == own_path or path == WAVE_POOL_PATH:
+			continue
+		var source := FileAccess.get_file_as_string(path)
+		if not _uses_wave_pool(source):
+			continue
+		var script := load(path) as GDScript
+		if script == null:
+			continue
+		script.source_code = source
+		if script.reload() == OK:
+			count += 1
+		else:
+			push_warning("DebugMenu: no pude recargar %s" % path)
+	return count
+
+
+## Todos los .gd del proyecto (sin carpetas ocultas como .godot)
+func _find_scripts(dir_path: String) -> Array[String]:
+	var result: Array[String] = []
+	for file in DirAccess.get_files_at(dir_path):
+		if file.ends_with(".gd"):
+			result.append(dir_path.path_join(file))
+	for sub in DirAccess.get_directories_at(dir_path):
+		if not sub.begins_with("."):
+			result.append_array(_find_scripts(dir_path.path_join(sub)))
+	return result
+
+
+## true si el script usa WavePool en el código (nombrarlo solo en un comentario no cuenta: esos
+## scripts no guardan constantes de WavePool y, además, pueden tener instancias vivas, como RoomData)
+func _uses_wave_pool(source: String) -> bool:
+	for line in source.split("\n"):
+		var code := line.get_slice("#", 0)
+		if code.contains("WavePool"):
+			return true
+	return false

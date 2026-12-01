@@ -7,6 +7,8 @@ signal reload_started
 signal fired
 ## Una de tus balas pegó en algo dañable (la usan las pasivas)
 signal bullet_hit(target: Node)
+## Daño que hizo el disparo básico a un enemigo (carga la habilidad)
+signal basic_damage_dealt(amount: float)
 
 @export var stats: WeaponStats
 @export var bullet_scene: PackedScene
@@ -310,6 +312,7 @@ func _spawn_one_bullet(shooter: Node, angle_offset: float) -> void:
 	bullet.lifetime = stats.bullet_lifetime
 	bullet.shooter = shooter
 	bullet.hit_target.connect(bullet_hit.emit)
+	bullet.damage_dealt.connect(basic_damage_dealt.emit)
 	if stats.poison_ratio > 0.0:
 		bullet.poison_damage = stats.damage * stats.poison_ratio
 		bullet.poison_duration = stats.poison_duration

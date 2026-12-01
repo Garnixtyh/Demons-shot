@@ -15,6 +15,11 @@ extends Resource
 ## true = mantener click dispara en ráfaga; false = un disparo por click
 @export var automatic: bool = true
 
+@export_group("Habilidad")
+## Ratio charge: carga que gana la habilidad por cada punto de daño del disparo básico
+## (1 = 5 de daño dan 5 de carga; 1.5 = dan 7,5)
+@export var charge_ratio: float = 1.0
+
 @export_group("Balas")
 ## Multiplicador del tamaño de la bala (afecta también su colisión)
 @export var bullet_scale: float = 1.0

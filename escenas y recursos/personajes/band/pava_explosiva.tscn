@@ -17,7 +17,7 @@ physics_material_override = SubResource("PhysicsMaterial_pava")
 continuous_cd = 1
 linear_damp = 1.0
 script = ExtResource("1")
-explosion_damage = 30.0
+fuse_time = 1.0
 edge_damage_ratio = 0.24
 
 [node name="Sprite" type="Sprite2D" parent="." unique_id=1209899960]
@@ -26,4 +26,5 @@ scale = Vector2(0.4, 0.4)
 texture = ExtResource("2_i7nxt")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2073120002]
+position = Vector2(0, -2)
 shape = SubResource("CircleShape2D_p5gbx")

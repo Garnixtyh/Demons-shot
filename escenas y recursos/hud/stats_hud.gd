@@ -72,6 +72,7 @@ func _refresh() -> void:
 		lines.append("Alcance: %s s" % _num(s.bullet_lifetime))
 		lines.append("Vel. de bala: %d" % roundi(s.bullet_speed))
 		lines.append("Tamaño de bala: x%s" % _num(s.bullet_scale))
+		lines.append("Ratio charge: x%s" % _num(s.charge_ratio))
 		if s.poison_ratio > 0.0:
 			lines.append("Veneno: %d%% del daño" % roundi(s.poison_ratio * 100.0))
 		if s.explosive_bullets:

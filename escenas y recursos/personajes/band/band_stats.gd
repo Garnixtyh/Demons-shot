@@ -11,7 +11,7 @@ func _init() -> void:
 	
 	pose_folder = "res://sprites/band/"
 	pose_prefix = "band"
-	menu_color = Color(0.62, 0.14, 0.16, 0.85)  # bordó cálido
+	menu_color = Color(0.62, 0.138, 0.16, 0.2)  # bordó cálido
 	menu_icon = preload("res://sprites/menu/selector_de_personajes/band_icon.png")
 	ability_script = PavaAbility
 	weapon_look = {"texture": preload("res://sprites/band/mano2.png"), "scale": Vector2(0.2, 0.2),

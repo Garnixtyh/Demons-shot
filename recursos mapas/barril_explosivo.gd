@@ -1,6 +1,6 @@
 extends RigidBody2D
 ## Barril explosivo.
-## - Se empuja con F (lo llama el jugador a través del grupo "pushables").
+## - Sale despedido al golpearlo con el melee (el jugador llama a knock() en los "pushables").
 ## - Recibe daño de las balas (take_damage). Al llegar a 0 explota y desaparece.
 ## - Reaparece en su punto de origen (donde lo pusiste en el mapa) tras `respawn_time`.
 ## - La explosión daña a todo lo que tenga take_damage() (jugadores y otros barriles).
@@ -24,11 +24,11 @@ signal respawned
 ## Segundos que dura el círculo de la explosión
 @export var explosion_visual_time: float = 0.35
 
-@export_group("Empuje (F)")
-## Fuerza del empuje (impulso por segundo)
-@export var push_force: float = 900.0
-## El empuje no acelera el barril por encima de esta velocidad
-@export var max_push_speed: float = 180.0
+@export_group("Golpe melee")
+## Velocidad horizontal con la que sale al golpearlo (px/s)
+@export var knock_speed: float = 500.0
+## Velocidad hacia arriba del golpe (px/s; 0 = sale a ras del piso)
+@export var knock_lift: float = 180.0
 
 var health: float
 var is_exploded: bool = false
@@ -105,18 +105,16 @@ func take_damage(amount: float) -> void:
 		_explode_pending = true
 
 
-## Lo llama el jugador mientras mantiene F cerca del barril.
-## `direction` es -1 o 1 (hacia dónde se empuja).
-func push(direction: float, delta: float) -> void:
+## Lo llama el jugador cuando su golpe melee alcanza el barril (no le hace daño).
+## `direction` es -1 o 1 (hacia dónde sale).
+func knock(direction: float) -> void:
 	if _net_active and not multiplayer.is_server():
-		_server_push.rpc_id(1, direction, delta)
+		_server_knock.rpc_id(1, direction)
 		return
 	if is_exploded or direction == 0.0:
 		return
-	var moving_same_way := signf(linear_velocity.x) == direction
-	if moving_same_way and absf(linear_velocity.x) >= max_push_speed:
-		return
-	apply_central_impulse(Vector2(direction * push_force * delta, 0.0))
+	sleeping = false
+	linear_velocity = Vector2(signf(direction) * knock_speed, -knock_lift)
 
 
 func _explode() -> void:
@@ -136,10 +134,10 @@ func _server_take_damage(amount: float) -> void:
 		take_damage(amount)
 
 
-@rpc("any_peer", "call_remote", "unreliable")
-func _server_push(direction: float, delta: float) -> void:
+@rpc("any_peer", "call_remote", "reliable")
+func _server_knock(direction: float) -> void:
 	if multiplayer.is_server():
-		push(direction, delta)
+		knock(direction)
 
 
 ## El host avisa que el barril explotó, para dibujar la explosión en todas las PCs.

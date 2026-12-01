@@ -7,6 +7,8 @@ extends Node
 var spawn_delay: float = 0.5
 var spawn_marker_scale: Vector2 = Vector2.ONE
 var spawn_marker_texture: Texture2D = null
+## Enemigos de oleada derrotados en este piso (para la pantalla de resultados)
+var kills: int = 0
 
 const SPAWN_SPRITE := "res://sprites/enemigos/penta_spawn.png"
 
@@ -51,6 +53,8 @@ func _spawn_enemy(room: Room, enemy_id: String, local_pos: Vector2, run: WaveRun
 		enemy.set("respawn_time", 0.0)
 	enemy.add_to_group("wave_enemies")
 	enemy.tree_exited.connect(run.one_less)
+	if enemy.has_signal("died"):
+		enemy.connect("died", func(_enemy: Node) -> void: kills += 1)
 	room.add_child(enemy)
 
 

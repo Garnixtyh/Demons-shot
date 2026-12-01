@@ -19,9 +19,11 @@ signal exploded
 @export var explosion_color: Color = Color(1.0, 0.55, 0.1, 0.8)
 @export var explosion_visual_time: float = 0.35
 
-@export_group("Empuje (F)")
-@export var push_force: float = 1900.0
-@export var max_push_speed: float = 500.0
+@export_group("Golpe melee")
+## Velocidad horizontal con la que sale al golpearla (px/s)
+@export var knock_speed: float = 600.0
+## Velocidad hacia arriba del golpe (px/s; 0 = sale a ras del piso)
+@export var knock_lift: float = 220.0
 
 ## Quién lo lanzó (lo asigna la habilidad)
 var owner_player: Node = null
@@ -102,15 +104,15 @@ func take_damage(_amount: float) -> void:
 	_time_left = minf(_time_left, 0.0)
 
 
-func push(direction: float, delta: float) -> void:
+## El golpe melee la manda a volar sin hacerla explotar. `direction` es -1 o 1.
+func knock(direction: float) -> void:
 	if _net_active and not multiplayer.is_server():
-		_server_push.rpc_id(1, direction, delta)
+		_server_knock.rpc_id(1, direction)
 		return
-	if direction == 0.0:
+	if _exploded or direction == 0.0:
 		return
-	if signf(linear_velocity.x) == direction and absf(linear_velocity.x) >= max_push_speed:
-		return
-	apply_central_impulse(Vector2(direction * push_force * delta, 0.0))
+	sleeping = false
+	linear_velocity = Vector2(signf(direction) * knock_speed, -knock_lift)
 
 
 func _explode() -> void:
@@ -146,10 +148,10 @@ func _server_take_damage() -> void:
 		take_damage(0.0)
 
 
-@rpc("any_peer", "call_remote", "unreliable")
-func _server_push(direction: float, delta: float) -> void:
+@rpc("any_peer", "call_remote", "reliable")
+func _server_knock(direction: float) -> void:
 	if multiplayer.is_server():
-		push(direction, delta)
+		knock(direction)
 
 
 ## El host avisa que explotó: se dibuja la explosión y desaparece la copia.

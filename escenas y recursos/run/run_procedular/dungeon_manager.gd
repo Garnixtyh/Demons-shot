@@ -7,10 +7,11 @@ extends RunManager
 ##    inicio abajo, salas de enemigos en el medio, la sala final arriba y una tienda + una sala del
 ##    tesoro a los costados de salas de enemigos.
 ##  - Cada sala de enemigos suelta su oleada UNA sola vez (puertas cerradas hasta matarlos a todos).
-##  - Sala final: altar con el trago. Al beberlo empieza la cuenta regresiva y una barrera de lava
-##    baja desde arriba. Los enemigos reaparecen (una vez más) pero las puertas quedan abiertas,
+##  - Sala final: altar con el trago. Al beberlo una barrera de lava empieza a
+##    bajar desde arriba. Los enemigos reaparecen (una vez más) pero las puertas quedan abiertas,
 ##    salvo las de la tienda y la sala del tesoro, que se cierran.
-##  - Al volver a la sala de inicio se corta la lava y aparece el portal al jefe.
+##  - Al volver a la sala de inicio aparece el portal al jefe. La lava sigue bajando hasta
+##    llenar también esa sala: solo se detiene al entrar al portal, y ahí salen los resultados.
 
 @export_group("Mazmorra")
 ## Cantidad de salas de enemigos en el piso
@@ -18,10 +19,11 @@ extends RunManager
 ## Probabilidad (0-1) de que la run use uno de los pisos predeterminados (DungeonLayouts);
 ## si no, se arma el piso procedural (torre vertical). 1 = siempre uno predeterminado.
 @export_range(0.0, 1.0, 0.05) var preset_chance: float = 1.0
-## Segundos que tarda la lava en bajar desde la sala final hasta la sala de inicio
+## Segundos que tarda la lava en bajar desde la sala final hasta el piso de la sala de inicio
 @export var escape_time: float = 90.0
 
 const LAVA_SHADER := preload("res://escenas y recursos/run/run_procedular/lava_barrier.gdshader")
+const ResultsScreen := preload("results_screen.gd")
 
 var _rng := RandomNumberGenerator.new()
 var _dungeon: DungeonDirector
@@ -42,7 +44,10 @@ var _lava: ColorRect
 var _lava_top: float = 0.0
 var _lava_bottom: float = 0.0
 var _lava_front: float = 0.0
-var _timer_label: Label
+## Datos para la pantalla de resultados
+var _level_time: float = 0.0
+var _best_combo: int = 0
+var _level_done: bool = false
 
 
 # ---------------------------------------------------------------- Armado del piso
@@ -172,8 +177,8 @@ func _setup_waves() -> void:
 	_dungeon.spawn_marker_texture = spawn_marker_texture
 	add_child(_dungeon)
 	room_changed.connect(_on_room_changed)
-	_build_timer_label()
 	_build_lava()
+	_track_best_combo()
 
 
 func _is_special(coord: Vector2i) -> bool:
@@ -219,7 +224,7 @@ func _on_room_changed(room: Room) -> void:
 			_enter_final_room(room)
 		"inicio":
 			if _escaping:
-				_escape_success(room)
+				_spawn_portal(room)
 
 
 func _enter_enemy_room(coord: Vector2i, room: Room) -> void:
@@ -311,30 +316,25 @@ func _start_escape() -> void:
 	mat.set_shader_parameter("level_px", 800.0)
 	_lava.modulate.a = 1.0
 	_lava.show()
-	_timer_label.show()
 
 
 func _process(delta: float) -> void:
 	super._process(delta)
+	if not _level_done and not get_tree().paused:
+		_level_time += delta
 	if not _escaping or get_tree().paused:
 		return
 	_escape_left = maxf(_escape_left - delta, 0.0)
 	var progress := 1.0 - _escape_left / escape_time
 	_lava_front = lerpf(_lava_top, _lava_bottom, progress)
 	(_lava.material as ShaderMaterial).set_shader_parameter("level_px", _lava_front - _lava.position.y)
-	_timer_label.text = "VOLVÉ A LA SALA DE INICIO  %d" % ceili(_escape_left)
 	# La lava ocupa todo lo que está por encima del frente
 	if _player != null and not _player.is_dead and _player.global_position.y < _lava_front:
 		_player.die()
 
 
-func _escape_success(room: Room) -> void:
-	_escaping = false
-	_timer_label.hide()
-	var tween := create_tween()
-	tween.tween_property(_lava, "modulate:a", 0.0, 0.6)
-	tween.tween_callback(_lava.hide)
-	_refresh_doors()
+## El portal aparece la primera vez que se vuelve a la sala de inicio. La lava no se detiene.
+func _spawn_portal(room: Room) -> void:
 	if _portal_spawned:
 		return
 	_portal_spawned = true
@@ -346,23 +346,47 @@ func _escape_success(room: Room) -> void:
 	room.add_child(portal)
 
 
-# ---------------------------------------------------------------- Interfaz
+## Entró al portal: se frena la lava y se muestran los resultados del nivel.
+func _on_boss_portal_entered() -> void:
+	if _level_done or _player == null or _player.is_dead:
+		return
+	_level_done = true
+	_escaping = false
+	# Diferido: el aviso del portal llega en medio del cálculo de colisiones
+	_show_results.call_deferred()
 
-func _build_timer_label() -> void:
-	var layer := CanvasLayer.new()
-	layer.layer = 20
-	add_child(layer)
-	_timer_label = Label.new()
-	_timer_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_timer_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_timer_label.position.y = 14
-	_timer_label.add_theme_font_size_override("font_size", 28)
-	_timer_label.add_theme_constant_override("outline_size", 8)
-	_timer_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	_timer_label.add_theme_color_override("font_color", Color(1.0, 0.6, 0.25))
-	_timer_label.hide()
-	layer.add_child(_timer_label)
 
+func _show_results() -> void:
+	var screen := ResultsScreen.new()
+	screen.name = "PantallaResultados"
+	screen.level_time = _level_time
+	screen.kills = _dungeon.kills
+	screen.best_combo = _best_combo
+	screen.points = _player.points
+	screen.menu_scene = menu_scene
+	var has_boss := boss_scene != "" and ResourceLoader.exists(boss_scene)
+	screen.continue_text = "Continuar" if has_boss else "Jugar de nuevo"
+	screen.continue_pressed.connect(_on_results_continue)
+	add_child(screen)
+
+
+## Con sala de jefe va hacia ella; mientras no exista, empieza otra run.
+func _on_results_continue() -> void:
+	if boss_scene != "" and ResourceLoader.exists(boss_scene):
+		super._on_boss_portal_entered()
+	else:
+		get_tree().reload_current_scene()
+
+
+## Anota el combo más alto que se logra en el nivel.
+func _track_best_combo() -> void:
+	var combo: ComboTracker = _player.get_combo()
+	if combo != null:
+		combo.combo_changed.connect(func(count: int, _pot: int) -> void:
+			_best_combo = maxi(_best_combo, count))
+
+
+# ---------------------------------------------------------------- Lava
 
 func _build_lava() -> void:
 	_lava = ColorRect.new()

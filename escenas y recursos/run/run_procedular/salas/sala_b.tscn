@@ -108,8 +108,9 @@ position = Vector2(1248, 287.5)
 shape = SubResource("s5")
 
 [node name="TileMapLayer2" type="TileMapLayer" parent="." unique_id=768248656]
-tile_map_data = PackedByteArray("AAABAAcAAAAAAAAAAAACAAcAAAACAAAAAAASAAcAAAACAAAAAAARAAcAAAAAAAAAAAARAAMAAAABAAAAAAAQAAMAAAAAAAAAAAASAAMAAAACAAAAAAADAAMAAAACAAAAAAABAAMAAAAAAAAAAAACAAMAAAABAAAAAAAIAAgAAAAAAAAAAAAJAAgAAAABAAAAAAAKAAgAAAABAAAAAAALAAgAAAACAAAAAAAIAAUAAAABAAAAAAAJAAUAAAABAAAAAAAKAAUAAAABAAAAAAALAAUAAAABAAAAAAAIAAsAAAAAAAAAAAAJAAsAAAABAAAAAAAKAAsAAAABAAAAAAALAAsAAAACAAAAAAA=")
+tile_map_data = PackedByteArray("AAABAAcAAAAAAAAAAAACAAcAAAACAAAAAAASAAcAAAACAAAAAAARAAcAAAAAAAAAAAAIAAgAAAAAAAAAAAAJAAgAAAABAAAAAAAKAAgAAAABAAAAAAALAAgAAAACAAAAAAAIAAsAAAAAAAAAAAAJAAsAAAABAAAAAAAKAAsAAAABAAAAAAALAAsAAAACAAAAAAABAAQAAAAAAAAAAAACAAQAAAABAAAAAAADAAQAAAACAAAAAAAQAAQAAAAAAAAAAAARAAQAAAABAAAAAAASAAQAAAACAAAAAAABAAMAAAAAAAAAAAACAAMAAAABAAAAAAADAAMAAAACAAAAAAAQAAMAAAAAAAAAAAARAAMAAAABAAAAAAASAAMAAAACAAAAAAA=")
 tile_set = ExtResource("3_d5g3k")
+metadata/_edit_lock_ = true
 
 [node name="puerta" type="Node2D" parent="." unique_id=1909389813]
 position = Vector2(0, 5)
@@ -146,11 +147,16 @@ position = Vector2(640, 716)
 [node name="Plataforma2" parent="." unique_id=1545787269 instance=ExtResource("3_wkqba")]
 position = Vector2(640, 524)
 
-[node name="Plataforma3" parent="." unique_id=720702703 instance=ExtResource("3_wkqba")]
-position = Vector2(640, 339)
-
 [node name="Plataforma4" parent="." unique_id=294752456 instance=ExtResource("3_wkqba")]
-position = Vector2(168, 204)
+position = Vector2(160, 268)
+scale = Vector2(0.75, 1)
+
+[node name="Plataforma8" parent="." unique_id=133435481 instance=ExtResource("3_wkqba")]
+position = Vector2(160, 204)
+scale = Vector2(0.75, 1)
+
+[node name="Plataforma9" parent="." unique_id=2110195188 instance=ExtResource("3_wkqba")]
+position = Vector2(1118, 204)
 
 [node name="Plataforma6" parent="." unique_id=1821623176 instance=ExtResource("3_wkqba")]
 position = Vector2(133, 460)
@@ -159,4 +165,4 @@ position = Vector2(133, 460)
 position = Vector2(1176, 460)
 
 [node name="Plataforma5" parent="." unique_id=1614113373 instance=ExtResource("3_wkqba")]
-position = Vector2(1118, 204)
+position = Vector2(1118, 268)

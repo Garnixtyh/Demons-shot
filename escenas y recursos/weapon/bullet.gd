@@ -6,6 +6,8 @@ extends Area2D
 ## La bala pegó en algo dañable (se emite ANTES de hacer el daño, así también avisa si lo mata).
 ## Lo usan las pasivas (por ejemplo la de Rebecca).
 signal hit_target(target: Node)
+## Daño que la bala (impacto directo o explosión) le hizo a un enemigo. Carga la habilidad.
+signal damage_dealt(amount: float)
 
 const PoisonEffect := preload("poison_effect.gd")
 ## Animación de impacto por defecto (PLACEHOLDER para las balas que no tienen la suya)
@@ -77,6 +79,7 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 	if body.has_method("take_damage"):
 		hit_target.emit(body)
+		_report_damage(body, damage)
 		body.take_damage(damage)
 		if poison_damage > 0.0:
 			_apply_poison(body)
@@ -104,6 +107,21 @@ func _spawn_impact() -> void:
 	var tween := fx.create_tween()
 	tween.tween_property(fx, "frame", last, float(fx.hframes) / maxf(impact_fps, 1.0))
 	tween.tween_callback(fx.queue_free)
+
+
+## Avisa cuánto daño recibe un enemigo (se llama ANTES de take_damage). Los barriles, la pava y
+## otros objetos no cuentan, y lo que sobra al matar tampoco (no suma más que la vida que le quedaba).
+func _report_damage(target: Node, amount: float) -> void:
+	if not (target.is_in_group("enemies") or target.is_in_group("targets") or target.is_in_group("players")):
+		return
+	if ("dead" in target and target.dead) or ("is_dead" in target and target.is_dead) \
+			or ("net_protected" in target and target.net_protected):
+		return
+	var dealt := amount
+	if "health" in target:
+		dealt = minf(amount, maxf(target.health, 0.0))
+	if dealt > 0.0:
+		damage_dealt.emit(dealt)
 
 
 ## true si `target` es un jugador del mismo equipo que quien disparó.
@@ -148,6 +166,7 @@ func _explode() -> void:
 			continue
 		already_hit[target] = true
 		if target.has_method("take_damage"):
+			_report_damage(target, explosion_damage)
 			target.take_damage(explosion_damage)
 	_spawn_explosion_visual(center)
 

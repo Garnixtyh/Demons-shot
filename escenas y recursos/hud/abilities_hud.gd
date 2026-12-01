@@ -4,6 +4,8 @@ extends CanvasLayer
 ## otro con la del golpe melee y, en un jugador, otro con la del parry. Al usarse el cuadro se pone transparente hasta que se recarga.
 ## La recarga se ve como en el LoL: la imagen se rellena con un barrido en sentido horario,
 ## empezando desde arriba, sobre la versión transparente.
+## En las habilidades con usos, arriba a la izquierda se ven los usos que quedan; sin usos, el barrido
+## muestra la carga y en ese lugar aparece el porcentaje.
 ## Lo crea el jugador como hijo suyo; solo se ve en el jugador de ESTA PC.
 
 ## Tamaño de cada cuadro en píxeles
@@ -24,6 +26,7 @@ const ABILITY_FALLBACK_TEXTURE := preload("res://icon.svg")
 var _player: Node = null
 var _ability_slot: Control
 var _ability_icon: RadialIcon
+var _ability_uses: Label
 var _melee_icon: RadialIcon
 var _parry_slot: Control
 var _parry_icon: RadialIcon
@@ -46,7 +49,11 @@ func _process(_delta: float) -> void:
 	_ability_slot.visible = ability != null
 	if ability != null:
 		_ability_icon.texture = ability.icon if ability.icon != null else ABILITY_FALLBACK_TEXTURE
-		_ability_icon.set_fill(1.0 - ability.get_cooldown_ratio())
+		_ability_icon.set_fill(ability.get_hud_fill())
+		_ability_uses.visible = ability.is_charge_based()
+		if _ability_uses.visible:
+			_ability_uses.text = str(ability.uses_left) if ability.has_uses() \
+					else "%d%%" % floori(ability.get_charge_ratio() * 100.0)
 	_melee_icon.set_fill(1.0 - _player.get_melee_cooldown_ratio())
 	# El slot del parry se ve solo si Shift es parry (online siempre es dash)
 	_parry_slot.visible = _player.uses_parry()
@@ -72,6 +79,7 @@ func _build() -> void:
 	_ability_slot = _make_slot(root)
 	_ability_icon = _ability_slot.get_node("Icono") as RadialIcon
 	_add_corner_text(_ability_slot, "E")
+	_ability_uses = _add_uses_text(_ability_slot)
 
 	var melee_slot := _make_slot(root)
 	_melee_icon = melee_slot.get_node("Icono") as RadialIcon
@@ -113,6 +121,18 @@ func _add_corner_text(slot: Control, text: String) -> void:
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
 	label.add_theme_constant_override("outline_size", 6)
 	slot.add_child(label)
+
+
+## Usos que quedan (o porcentaje de carga) en la esquina superior izquierda
+func _add_uses_text(slot: Control) -> Label:
+	var label := Label.new()
+	label.position = Vector2(2.0, -4.0)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size", 22)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 6)
+	slot.add_child(label)
+	return label
 
 
 ## Icono chico en la esquina inferior derecha (en lugar de la letra)

@@ -22,14 +22,16 @@ const WAVES_BY_PHASE := {
 	1: {
 		"oleada0001": [["pollito", Vector2(520, 100)], ["pollito", Vector2(720, 100)], ["velador", Vector2(350, 600)], ["velador", Vector2(900, 600)], ],
 		"oleada0002": [["pollito", Vector2(420, 380)],["cangrejo", Vector2(320, 680)], ["cangrejo", Vector2(1000, 300)], ["pollito", Vector2(820, 680)],],
-		"oleada0003": [["pollito", Vector2(350, 670)], ["pollito", Vector2(800, 670)],["pollito", Vector2(520, 200)], ["pollito", Vector2(720, 200)], ],
 		
-		"oleada0004": [
-		["pollito", Vector2(250, 670)], 
-		["pollito", Vector2(850, 670)],
-		["pollito", Vector2(650, 200)], 
-		["pollito", Vector2(720, 200)],
-		["cangrejo", Vector2(320, 380)] ],
+		"oleada0003": [["cangrejo", Vector2(350, 670)], ["velador", Vector2(800, 450)],["velador", Vector2(450, 450)],["pollito", Vector2(520, 200)],["pollito", Vector2(720, 200)], ],
+		"oleada0004": [["pollito", Vector2(380, 670)],["pollito", Vector2(900, 670)],["pollito", Vector2(380, 130)], ["pollito", Vector2(900, 130)],["cangrejo", Vector2(620, 450)] ],
+		
+		"oleada0005": [["pollito", Vector2(520, 100)], ["pollito", Vector2(720, 100)], 
+		["murcielago", Vector2(250, 400)],
+		["murcielago", Vector2(900, 400)], 
+		["murcielago", Vector2(350, 400)],
+		["murcielago", Vector2(1000, 400)], 
+		],
 	},
 	2: {
 		"oleada000": [["pollito", Vector2(520, 100)], ["pollito", Vector2(720, 100)], ["velador", Vector2(1000, 300)], ["velador", Vector2(200, 300)], ],

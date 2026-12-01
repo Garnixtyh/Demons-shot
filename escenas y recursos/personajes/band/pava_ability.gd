@@ -2,9 +2,15 @@ extends "../../abilities/ability.gd"
 ## Habilidad de Band (E): lanza una pava explosiva hacia el mouse.
 ## La pava es una escena propia (pava_explosiva.tscn): ahí se le pone el sprite
 ## y se ajusta la mecha, el daño y el radio.
+## Tiene 3 usos; al gastarlos se recarga haciendo daño con el disparo básico.
 
 const PavaScene := preload("pava_explosiva.tscn")
-@export var recarga: = 6.7
+## Recarga base: entre un uso y otro se espera la MITAD de esto
+@export var recarga: = 2.7
+## Usos antes de tener que volver a cargarla
+@export var usos: int = 3
+## Carga necesaria para recuperar los usos (con ratio charge 1 = daño que hay que hacer)
+@export var carga_necesaria: float = 100.0
 ## Velocidad del lanzamiento
 @export var throw_speed: float = 750.0
 ## Impulso extra hacia arriba (para que salga en arco)
@@ -14,7 +20,9 @@ const PavaScene := preload("pava_explosiva.tscn")
 func _init() -> void:
 	ability_name = "Pava explosiva"
 	icon = preload("res://sprites/band/pava.png")
-	cooldown = recarga
+	cooldown = recarga * 0.5
+	max_uses = usos
+	charge_required = carga_necesaria
 
 
 func _activate() -> void:
