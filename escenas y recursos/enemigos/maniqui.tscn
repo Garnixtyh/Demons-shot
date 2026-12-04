@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://escenas y recursos/enemigos/maniqui.gd" id="1_script"]
+
+[sub_resource type="CapsuleShape2D" id="cuerpo"]
+radius = 24.0
+height = 130.0
+
+[node name="Maniqui" type="CharacterBody2D"]
+script = ExtResource("1_script")
+show_health_bar = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -65)
+shape = SubResource("cuerpo")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Base" type="Polygon2D" parent="Visual"]
+position = Vector2(0, 0)
+color = Color(0.25, 0.18, 0.12, 1)
+polygon = PackedVector2Array(-30, -6, 30, -6, 30, 0, -30, 0)
+
+[node name="Poste" type="Polygon2D" parent="Visual"]
+position = Vector2(0, 0)
+color = Color(0.35, 0.25, 0.15, 1)
+polygon = PackedVector2Array(-4, -50, 4, -50, 4, -6, -4, -6)
+
+[node name="Cuerpo" type="Polygon2D" parent="Visual"]
+position = Vector2(0, 0)
+color = Color(0.25, 0.45, 0.9, 1)
+polygon = PackedVector2Array(-26, -125, 26, -125, 22, -48, -22, -48)
+
+[node name="Brazos" type="Polygon2D" parent="Visual"]
+position = Vector2(0, 0)
+color = Color(0.2, 0.38, 0.8, 1)
+polygon = PackedVector2Array(-46, -118, 46, -118, 46, -104, -46, -104)
+
+[node name="Cabeza" type="Polygon2D" parent="Visual"]
+position = Vector2(0, -148)
+color = Color(0.3, 0.5, 0.95, 1)
+polygon = PackedVector2Array(20.0, 0.0, 17.3, 10.0, 10.0, 17.3, 0.0, 20.0, -10.0, 17.3, -17.3, 10.0, -20.0, 0.0, -17.3, -10.0, -10.0, -17.3, -0.0, -20.0, 10.0, -17.3, 17.3, -10.0)

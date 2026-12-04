@@ -16,7 +16,9 @@ const MARGIN := 16.0
 ## Transparencia de la imagen que se va rellenando mientras la habilidad se recarga
 const COOLDOWN_ALPHA := 0.3
 ## Imagen del golpe melee (placeholder) y de la esquina cuando no hay letra (placeholder)
-const MELEE_TEXTURE := preload("res://sprites/band/mano1.png")
+const MELEE_TEXTURE := preload("res://sprites/hud/band/band_melle_icon.png")
+## Icono del clic derecho (esquina del slot del melee)
+const MELEE_KEY_ICON := preload("res://sprites/hud/band/click_Derecho.png")
 const GODOT_ICON := preload("res://icon.svg")
 ## Imagen del parry (placeholder, igual que el golpe melee)
 const PARRY_TEXTURE := preload("res://sprites/band/mano1.png")
@@ -84,7 +86,7 @@ func _build() -> void:
 	var melee_slot := _make_slot(root)
 	_melee_icon = melee_slot.get_node("Icono") as RadialIcon
 	_melee_icon.texture = MELEE_TEXTURE
-	_add_corner_icon(melee_slot, GODOT_ICON)
+	_add_corner_icon(melee_slot, MELEE_KEY_ICON)
 
 	_parry_slot = _make_slot(root)
 	_parry_icon = _parry_slot.get_node("Icono") as RadialIcon

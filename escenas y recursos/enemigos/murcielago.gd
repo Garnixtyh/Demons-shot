@@ -1,8 +1,8 @@
 class_name Murcielago
 extends EnemyBase
-## Murciélago: enemigo volador. Flota en su lugar hasta que ve al jugador; entonces se acerca
-## describiendo un arco y hace daño por contacto. Después de pegar se aleja un instante y
-## vuelve a atacar curvando para el otro lado.
+## Murciélago: enemigo volador. Patrulla de izquierda a derecha hasta que ve al jugador;
+## entonces se acerca describiendo un arco y hace daño por contacto. Después de pegar se aleja
+## un instante y vuelve a atacar curvando para el otro lado.
 ## Si hay una pared en el medio, busca un camino para rodearla (ver vuelo_nav.gd).
 ## Al escapar atraviesa a los demás enemigos, y cada vez que te hace daño se cura.
 ## Animaciones del AnimationPlayer: "fly" y "hurt" (al recibir un golpe).
@@ -26,6 +26,10 @@ enum State { IDLE, TRACK, RETREAT }
 @export var hover_amplitude: float = 10.0
 ## A qué altura del jugador apunta (negativo = más arriba de sus pies)
 @export var aim_offset: Vector2 = Vector2(0, -60)
+@export_group("Patrulla")
+## Distancia (px) que recorre hacia cada lado de su lugar mientras no ve al jugador
+@export var patrol_distance: float = 180.0
+@export var patrol_speed: float = 90.0
 @export_group("Esquivar paredes")
 ## Segundos entre un recálculo del camino y el siguiente
 @export var repath_time: float = 0.25
@@ -46,6 +50,8 @@ var _path: PackedVector2Array = PackedVector2Array()
 ## true si la última revisión encontró el camino recto despejado
 var _direct: bool = true
 var _repath_timer: float = 0.0
+## Sentido de la patrulla: 1 = derecha, -1 = izquierda
+var _patrol_dir: float = 1.0
 ## Para detectar que quedó trabado: dónde estaba y hace cuánto casi no se mueve
 var _stuck_origin: Vector2 = Vector2.ZERO
 var _stuck_time: float = 0.0
@@ -62,6 +68,7 @@ func _ready() -> void:
 	_body_shape = get_node_or_null("CollisionShape2D") as CollisionShape2D
 	# Repartidos, para que no calculen todos el camino en el mismo cuadro
 	_repath_timer = randf() * repath_time
+	_patrol_dir = 1.0 if randf() < 0.5 else -1.0
 	_play_loop(&"fly")
 
 
@@ -73,8 +80,7 @@ func _ai(delta: float, player: Node2D) -> void:
 		_restore_enemy_collisions()
 	match _state:
 		State.IDLE:
-			var target_y := _home.y + sin(_time * 2.0) * hover_amplitude
-			velocity = Vector2(0.0, (target_y - global_position.y) * 4.0)
+			_patrol(delta)
 			if player != null and global_position.distance_to(player.global_position) < detect_range:
 				_arc_sign = 1.0 if randf() < 0.5 else -1.0
 				_state = State.TRACK
@@ -96,6 +102,28 @@ func _ai(delta: float, player: Node2D) -> void:
 			if _timer <= 0.0:
 				_arc_sign = -_arc_sign
 				_state = State.TRACK
+
+
+## Sin jugador a la vista: va y viene en horizontal alrededor de su lugar, aleteando.
+## Da la vuelta al llegar al límite o si tiene una pared adelante.
+func _patrol(delta: float) -> void:
+	var offset_x := global_position.x - _home.x
+	if offset_x * _patrol_dir >= patrol_distance or _wall_ahead(_patrol_dir):
+		_patrol_dir = -_patrol_dir
+	# Mantiene la altura de su lugar, con el sube y baja del aleteo
+	var target_y := _home.y + sin(_time * 4.0) * hover_amplitude
+	var wanted := Vector2(_patrol_dir * patrol_speed, (target_y - global_position.y) * 4.0)
+	velocity = velocity.lerp(wanted + _separation(), 1.0 - exp(-5.0 * delta))
+	face(_patrol_dir)
+
+
+## true si en esa dirección (1 o -1) está por chocar contra una pared.
+func _wall_ahead(dir: float) -> bool:
+	for i in get_slide_collision_count():
+		if get_slide_collision(i).get_normal().x * dir < -0.7:
+			return true
+	var nav: RefCounted = VueloNav.get_for(self, _body_shape, global_position)
+	return nav != null and not nav.line_clear(global_position, global_position + Vector2(dir * look_ahead * 0.5, 0.0))
 
 
 ## Persigue al jugador: en arco si tiene el camino despejado, rodeando las paredes si no.

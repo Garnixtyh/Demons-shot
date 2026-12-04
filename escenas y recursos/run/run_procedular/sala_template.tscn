@@ -66,7 +66,7 @@ position = Vector2(1245.5, 288)
 shape = SubResource("s5")
 
 [node name="plataformas_tile" type="TileMapLayer" parent="." unique_id=1516438745]
-tile_map_data = PackedByteArray("AAAIAAsAAAAAAAAAAAALAAsAAAACAAAAAAAJAAsAAAABAAAAAAAKAAsAAAABAAAAAAA=")
+tile_map_data = PackedByteArray("AAAIAAsAAAAAAAAAAAALAAsAAAACAAAAAAAJAAsAAAABAAAAAAAKAAsAAAABAAAAAAAIAAQAAAAAAAAAAAALAAQAAAACAAAAAAAJAAQAAAABAAAAAAAKAAQAAAABAAAAAAAIAAgAAAAAAAAAAAAJAAgAAAABAAAAAAAKAAgAAAABAAAAAAALAAgAAAACAAAAAAA=")
 tile_set = ExtResource("3_xhy7h")
 
 [node name="puertas" type="Node2D" parent="." unique_id=605242356]
@@ -99,10 +99,10 @@ position = Vector2(640, 716)
 [node name="Plataforma5" parent="plataformas" unique_id=591960518 instance=ExtResource("5_adu7k")]
 
 [node name="Plataforma3" parent="plataformas" unique_id=1337340613 instance=ExtResource("5_adu7k")]
-position = Vector2(-13, -448)
+position = Vector2(0, -444)
 
 [node name="Plataforma4" parent="plataformas" unique_id=430153877 instance=ExtResource("5_adu7k")]
-position = Vector2(-4, -236)
+position = Vector2(1, -189)
 
 [node name="Inicio" type="Marker2D" parent="." unique_id=1618893892]
 position = Vector2(638, 642)

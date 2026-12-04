@@ -17,6 +17,7 @@ func _ready() -> void:
 
 
 func take_damage(amount: float) -> void:
+	DamageNumber.spawn(self, amount, Vector2(0.0, -60.0))
 	health -= amount
 	_update_label()
 	_flash()

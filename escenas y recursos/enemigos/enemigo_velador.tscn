@@ -9,13 +9,19 @@ size = Vector2(82, 74)
 
 [node name="EnemigoVelador" type="CharacterBody2D" unique_id=766395702]
 script = ExtResource("1_script")
+throw_range = 600.0
+throw_cooldown = 3.0
+throw_speed = 800.0
+candle_gravity = 200.0
 candle_damage = 5.0
 fire_count = 2
-fire_tick = 1.0
-fire_duration = 3.0
+fire_damage = 5.0
 fire_texture = ExtResource("2_a1sgv")
 keep_distance = 150.0
-max_health = 35.0
+vault_jump = 300.0
+max_health = 20.0
+jump_velocity = -1200.0
+jump_cooldown = 0.3
 health_bar_size = Vector2(46, 5)
 health_bar_offset = Vector2(0, -85)
 

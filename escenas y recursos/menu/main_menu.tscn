@@ -45,7 +45,8 @@ grow_vertical = 2
 script = ExtResource("1")
 practice_scene = "uid://e4grd00h4ngy"
 option_images = {
-"singleplayer": "res://sprites/menu/img/rene_band.png"
+"singleplayer": "res://sprites/menu/img/rene_band.png",
+"tutorial": "res://sprites/menu/img/practica.png"
 }
 image_position = Vector2(760, 370)
 image_box = Vector2(820, 860)
@@ -88,12 +89,32 @@ flat = true
 icon_alignment = 1
 expand_icon = true
 
-[node name="Opciones" type="Button" parent="Botones" unique_id=1431666386]
+[node name="Tutorial" type="Button" parent="Botones"]
 layout_mode = 0
 offset_left = 68.0
 offset_top = 466.0
 offset_right = 288.0
 offset_bottom = 520.0
+pivot_offset = Vector2(0, 27)
+offset_transform_enabled = true
+offset_transform_scale = Vector2(1.2, 1.2)
+focus_mode = 0
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover")
+text = "tutorial"
+icon = ExtResource("3_o13rr")
+flat = true
+icon_alignment = 1
+expand_icon = true
+
+[node name="Opciones" type="Button" parent="Botones" unique_id=1431666386]
+layout_mode = 0
+offset_left = 68.0
+offset_top = 541.0
+offset_right = 288.0
+offset_bottom = 595.0
 pivot_offset = Vector2(0, 27)
 offset_transform_enabled = true
 offset_transform_scale = Vector2(1.2, 1.2)
@@ -111,9 +132,9 @@ expand_icon = true
 [node name="Salir" type="Button" parent="Botones" unique_id=880178408]
 layout_mode = 0
 offset_left = 68.0
-offset_top = 541.0
+offset_top = 616.0
 offset_right = 288.0
-offset_bottom = 595.0
+offset_bottom = 670.0
 pivot_offset = Vector2(0, 27)
 offset_transform_enabled = true
 offset_transform_scale = Vector2(1.2, 1.2)

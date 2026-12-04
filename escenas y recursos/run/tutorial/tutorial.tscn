@@ -1,0 +1,195 @@
+[gd_scene format=3 uid="uid://1x2o222kfbvv"]
+
+[ext_resource type="Script" uid="uid://0lh4e8fyeu5m" path="res://escenas y recursos/run/tutorial/tutorial_manager.gd" id="1_run"]
+[ext_resource type="Texture2D" uid="uid://cqibadk0qq7lq" path="res://sprites/penta_spawn.png" id="2_2s6ut"]
+[ext_resource type="PackedScene" uid="uid://y3ha8g8fbhua" path="res://escenas y recursos/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://escenas y recursos/hud/stats_hud.tscn" id="3_hud"]
+[ext_resource type="PackedScene" path="res://escenas y recursos/audio/level_music.tscn" id="7_music"]
+[ext_resource type="PackedScene" uid="uid://b3tc7xyeny6ra" path="res://escenas y recursos/run/fondo_parallax.tscn" id="8_bg"]
+[ext_resource type="PackedScene" path="res://escenas y recursos/hud/hearts_hud.tscn" id="9_6ydt1"]
+[ext_resource type="PackedScene" uid="uid://bguaw7ufwdr3e" path="res://escenas y recursos/run/run_procedular/start_room.tscn" id="10"]
+[ext_resource type="PackedScene" uid="uid://b1vw8bn0ay10n" path="res://escenas y recursos/run/run_procedular/sala_template.tscn" id="11"]
+[ext_resource type="PackedScene" uid="uid://dovlv5igienor" path="res://escenas y recursos/run/run_procedular/salas_especiales/sala_final.tscn" id="12"]
+[ext_resource type="Script" uid="uid://csgw7eykc3y46" path="res://escenas y recursos/run/tutorial/tutorial_graphic.gd" id="13"]
+[ext_resource type="PackedScene" uid="uid://wfyrm0ydh4ud" path="res://recursos mapas/barril_explosivo.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://escenas y recursos/consumibles/carta_tarot/carta_tarot.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://escenas y recursos/enemigos/maniqui.tscn" id="16"]
+
+[node name="Tutorial" type="Node2D" unique_id=1291253824]
+script = ExtResource("1_run")
+escape_time = 30.0
+camera_zoom_multiplier = 1.0
+camera_follow_speed = 9.0
+spawn_delay = 0.5
+spawn_marker_texture = ExtResource("2_2s6ut")
+
+[node name="FondoParallax" parent="." unique_id=1933639021 instance=ExtResource("8_bg")]
+metadata/_edit_lock_ = true
+
+[node name="Player" parent="." unique_id=491440064 instance=ExtResource("2_player")]
+z_index = 5
+position = Vector2(640, 586)
+shift_ability = 0
+sprint_max_multiplier = 1.7
+sprint_ramp_time = 0.5
+jump_velocity = -800.0
+coyote_time = 0.2
+dash_ghost_color = Color(0.6313726, 0.07843137, 0.1826602, 0.7058824)
+melee_hitbox_size = Vector2(100, 84)
+melee_hitbox_offset = Vector2(0, 0)
+
+[node name="StatsHud" parent="." unique_id=1885647811 instance=ExtResource("3_hud")]
+panel_position = Vector2(12, 270)
+
+[node name="HeartsHud" parent="." unique_id=1190578631 instance=ExtResource("9_6ydt1")]
+frame_size = Vector2(78, 78)
+background_size = Vector2(66, 57)
+margin = Vector2(16, 39)
+liquid_color = Color(0.6313726, 0.03529412, 0.27450982, 1)
+surface_color = Color(0.41960785, 0.050980393, 0.23529412, 1)
+
+[node name="MusicaNivel" parent="." unique_id=1275807042 instance=ExtResource("7_music")]
+
+[node name="Sala0" parent="." unique_id=428406838 instance=ExtResource("10")]
+
+[node name="Fondo" parent="Sala0" index="0" unique_id=1146795161]
+metadata/_edit_lock_ = true
+
+[node name="TileMapLayer2" parent="Sala0" index="4" unique_id=1254948236]
+metadata/_edit_lock_ = true
+
+[node name="Cartel0" type="Node2D" parent="Sala0" unique_id=1018812970]
+z_index = -5
+position = Vector2(300, 330)
+script = ExtResource("13")
+
+[node name="Cartel1" type="Node2D" parent="Sala0" unique_id=1417654325]
+z_index = -5
+position = Vector2(980, 330)
+script = ExtResource("13")
+panel = 1
+
+[node name="Sala1" parent="." unique_id=780263734 instance=ExtResource("11")]
+position = Vector2(0, -768)
+grid_coord = Vector2i(0, -1)
+
+[node name="Cartel0" type="Node2D" parent="Sala1" unique_id=362311061]
+z_index = -5
+position = Vector2(300, 330)
+script = ExtResource("13")
+panel = 4
+
+[node name="Cartel1" type="Node2D" parent="Sala1" unique_id=96197629]
+z_index = -5
+position = Vector2(980, 330)
+script = ExtResource("13")
+panel = 5
+
+[node name="Maniqui" parent="Sala1" unique_id=1546238574 instance=ExtResource("16")]
+position = Vector2(900, 690)
+
+[node name="Sala2" parent="." unique_id=1845685171 instance=ExtResource("11")]
+position = Vector2(0, -1536)
+grid_coord = Vector2i(0, -2)
+
+[node name="Cartel0" type="Node2D" parent="Sala2" unique_id=1643346720]
+z_index = -5
+position = Vector2(300, 330)
+script = ExtResource("13")
+panel = 2
+
+[node name="Cartel1" type="Node2D" parent="Sala2" unique_id=1131240853]
+z_index = -5
+position = Vector2(980, 330)
+script = ExtResource("13")
+panel = 3
+
+[node name="Sala3" parent="." unique_id=951482293 instance=ExtResource("11")]
+position = Vector2(0, -2304)
+grid_coord = Vector2i(0, -3)
+
+[node name="Cartel0" type="Node2D" parent="Sala3" unique_id=885865548]
+z_index = -5
+position = Vector2(300, 330)
+script = ExtResource("13")
+panel = 6
+
+[node name="Cartel1" type="Node2D" parent="Sala3" unique_id=1164577381]
+z_index = -5
+position = Vector2(980, 330)
+script = ExtResource("13")
+panel = 11
+
+[node name="Maniqui" parent="Sala3" unique_id=463394567 instance=ExtResource("16")]
+position = Vector2(900, 690)
+
+[node name="Sala4" parent="." unique_id=1898838699 instance=ExtResource("11")]
+position = Vector2(0, -3072)
+grid_coord = Vector2i(0, -4)
+
+[node name="Cartel0" type="Node2D" parent="Sala4" unique_id=112661487]
+z_index = -5
+position = Vector2(300, 330)
+script = ExtResource("13")
+panel = 8
+
+[node name="Cartel1" type="Node2D" parent="Sala4" unique_id=1546360228]
+z_index = -5
+position = Vector2(980, 330)
+script = ExtResource("13")
+panel = 9
+
+[node name="Objeto" parent="Sala4" unique_id=1989529508 instance=ExtResource("14")]
+position = Vector2(850, 671)
+
+[node name="Maniqui" parent="Sala4" unique_id=367919932 instance=ExtResource("16")]
+position = Vector2(1017, 685)
+
+[node name="Sala5" parent="." unique_id=2087264417 instance=ExtResource("11")]
+position = Vector2(0, -3840)
+grid_coord = Vector2i(0, -5)
+
+[node name="Cartel0" type="Node2D" parent="Sala5" unique_id=929887285]
+z_index = -5
+position = Vector2(300, 330)
+script = ExtResource("13")
+panel = 10
+
+[node name="Cartel1" type="Node2D" parent="Sala5" unique_id=496887429]
+z_index = -5
+position = Vector2(980, 330)
+script = ExtResource("13")
+panel = 7
+
+[node name="Objeto" parent="Sala5" unique_id=1824070819 instance=ExtResource("15")]
+position = Vector2(195, 618)
+
+[node name="Objeto2" parent="Sala5" unique_id=1394637863 instance=ExtResource("15")]
+position = Vector2(1065, 640)
+
+[node name="Pollitos" type="Node2D" parent="Sala5" unique_id=1700804049]
+
+[node name="Pollito1" type="Marker2D" parent="Sala5/Pollitos" unique_id=1005770111]
+position = Vector2(420, 690)
+
+[node name="Pollito2" type="Marker2D" parent="Sala5/Pollitos" unique_id=1446007759]
+position = Vector2(860, 690)
+
+[node name="Sala6" parent="." unique_id=1256769303 instance=ExtResource("12")]
+position = Vector2(0, -4608)
+grid_coord = Vector2i(0, -6)
+
+[node name="Cartel0" type="Node2D" parent="Sala6" unique_id=880258200]
+z_index = -5
+position = Vector2(640, 600)
+script = ExtResource("13")
+panel = 14
+size = Vector2(280, 180)
+
+[editable path="Sala0"]
+[editable path="Sala1"]
+[editable path="Sala2"]
+[editable path="Sala3"]
+[editable path="Sala4"]
+[editable path="Sala5"]
+[editable path="Sala6"]

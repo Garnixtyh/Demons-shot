@@ -15,6 +15,8 @@ const OptionsMenu := preload("options_menu.gd")
 @export_file("*.tscn") var practice_scene: String = "res://escenas y recursos/test_room/test_room.tscn"
 ## Escena del modo un jugador (la run por salas)
 @export_file("*.tscn") var single_player_scene: String = "res://escenas y recursos/run/run_procedular/selector_modo.tscn"
+## Escena del nivel tutorial
+@export_file("*.tscn") var tutorial_scene: String = "res://escenas y recursos/run/tutorial/tutorial.tscn"
 ## Escena de la lista de lobbies
 @export_file("*.tscn") var lobby_list_scene: String = "res://escenas y recursos/menu/lobby_list.tscn"
 
@@ -56,6 +58,7 @@ const OptionsMenu := preload("options_menu.gd")
 ## Cada opción busca el botón "Botones/<Id>" de la escena (Singleplayer, Lobbies, Opciones, Salir)
 const OPTIONS: Array[Dictionary] = [
 	{"id": "singleplayer"},
+	{"id": "tutorial"},
 	{"id": "lobbies"},
 	{"id": "opciones"},
 	{"id": "salir"},
@@ -321,6 +324,8 @@ func _on_button_pressed(id: String) -> void:
 			_go_to(practice_scene)
 		"singleplayer":
 			_go_to(single_player_scene)
+		"tutorial":
+			_go_to(tutorial_scene)
 		"lobbies":
 			_go_to(lobby_list_scene)
 		"opciones":

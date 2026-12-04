@@ -19,7 +19,7 @@ const PavaScene := preload("pava_explosiva.tscn")
 
 func _init() -> void:
 	ability_name = "Pava explosiva"
-	icon = preload("res://sprites/band/pava.png")
+	icon = preload("res://sprites/hud/band/Band_habilidad.png")
 	cooldown = recarga * 0.5
 	max_uses = usos
 	charge_required = carga_necesaria

@@ -1,11 +1,13 @@
 class_name Velador
 extends EnemyBase
 ## Velador: enemigo a distancia. Se queda en su lugar mirando al jugador y le lanza su vela en
-## arco. La vela hace daño al impactar y deja tres fuegos en el piso que dañan un tiempo
-## (vela_proyectil.gd y fuego.gd). Usa las animaciones "idle" y "shot" de su escena.
+## arco. Si el jugador se le acerca, pega un saltito hacia el lado contrario; si atrás tiene una
+## pared, salta por encima del jugador y cae a su espalda.
+## La vela hace daño al impactar y deja fuegos en el piso que dañan un tiempo (vela_proyectil.gd y
+## fuego.gd). Usa las animaciones "idle" y "shot" de su escena.
 ## Subir a plataformas: lo hace la clase base (EnemyBase), igual que todos los enemigos terrestres.
 
-enum State { IDLE, THROW }
+enum State { IDLE, THROW, HOP }
 
 ## Distancia máxima a la que lanza
 @export var throw_range: float = 800.0
@@ -28,10 +30,18 @@ enum State { IDLE, THROW }
 @export var fire_hframes: int = 4
 ## Tamaño del sprite del fuego (y de su zona de daño)
 @export var fire_scale: Vector2 = Vector2(1, 1)
-@export_group("")
-## Si el jugador se acerca más que esto, retrocede
+@export_group("Escape")
+## Si el jugador se acerca más que esto (px, en horizontal), salta para escapar
 @export var keep_distance: float = 110.0
-@export var retreat_speed: float = 90.0
+## Espera (s) entre un salto de escape y el siguiente
+@export var hop_cooldown: float = 0.8
+## Mini salto hacia atrás: impulso hacia arriba (px/s) y distancia que recorre (px)
+@export var hop_jump: float = 420.0
+@export var hop_distance: float = 150.0
+## Salto por encima del jugador (cuando hay pared atrás): impulso y cuánto más allá de él cae
+@export var vault_jump: float = 800.0
+@export var vault_behind: float = 200.0
+@export_group("")
 
 const DEFAULT_FIRE := "res://sprites/enemigos/velador/fuego.png"
 const DEFAULT_CANDLE := "res://sprites/enemigos/velador/vela.png"
@@ -41,6 +51,9 @@ var _timer: float = 0.0
 var _cooldown: float = 1.0
 var _thrown: bool = false
 var _hand_candle: Node2D = null
+var _hop_wait: float = 0.0
+## Velocidad horizontal del salto en curso
+var _hop_speed: float = 0.0
 
 
 func _ready() -> void:
@@ -54,6 +67,7 @@ func _ready() -> void:
 
 func _ai(delta: float, player: Node2D) -> void:
 	_cooldown = maxf(_cooldown - delta, 0.0)
+	_hop_wait = maxf(_hop_wait - delta, 0.0)
 	match _state:
 		State.IDLE:
 			velocity.x = 0.0
@@ -61,8 +75,9 @@ func _ai(delta: float, player: Node2D) -> void:
 				return
 			face(player.global_position.x - global_position.x)
 			var dist := global_position.distance_to(player.global_position)
-			if dist < keep_distance:
-				velocity.x = -facing * retreat_speed
+			if _should_hop(player):
+				_start_hop(player)
+				return
 			if _cooldown <= 0.0 and dist < throw_range:
 				_start_throw()
 		State.THROW:
@@ -75,11 +90,77 @@ func _ai(delta: float, player: Node2D) -> void:
 			var shot_length := _anim.get_animation(&"shot").length if _anim != null and _anim.has_animation(&"shot") else 0.6
 			if _timer >= maxf(shot_length, throw_delay + 0.1):
 				_end_throw()
+		State.HOP:
+			_timer += delta
+			velocity.x = _hop_speed
+			if player != null:
+				face(player.global_position.x - global_position.x)
+			# Termina al tocar el piso (o por las dudas, a los 2 s)
+			if (_timer > 0.1 and is_on_floor()) or _timer > 2.0:
+				velocity.x = 0.0
+				_state = State.IDLE
+				_hop_wait = hop_cooldown
 
 
 ## Solo se acomoda y salta hacia las plataformas cuando no está lanzando la vela
 func _can_climb_now() -> bool:
 	return _state == State.IDLE
+
+
+## Salta si el jugador está cerca y a su altura (si está más arriba, lo sigue como siempre)
+func _should_hop(player: Node2D) -> bool:
+	var offset := player.global_position - global_position
+	return _hop_wait <= 0.0 and is_on_floor() and absf(offset.x) < keep_distance \
+			and absf(offset.y) < climb_min_height
+
+
+func _start_hop(player: Node2D) -> void:
+	var dx := player.global_position.x - global_position.x
+	# Hacia el lado contrario del jugador (si están en el mismo punto, hacia atrás)
+	var away := -signf(dx) if not is_zero_approx(dx) else -facing
+	var jump := hop_jump
+	var direction := away
+	var distance := hop_distance
+	if _wall_in_direction(away, hop_distance):
+		# Acorralado: salta atravesando al jugador y cae a su espalda
+		jump = vault_jump
+		direction = -away
+		distance = absf(dx) + vault_behind
+	var air_time := 2.0 * jump / maxf(gravity, 1.0)
+	_hop_speed = direction * distance / maxf(air_time, 0.1)
+	velocity = Vector2(_hop_speed, -jump)
+	_state = State.HOP
+	_timer = 0.0
+
+
+## true si hay pared o escenario fijo a menos de `distance` px del borde del cuerpo, hacia `direction`
+func _wall_in_direction(direction: float, distance: float) -> bool:
+	var shape_node := get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if shape_node == null or shape_node.shape == null:
+		return false
+	var body := shape_node.global_transform * shape_node.shape.get_rect()
+	var exclude: Array[RID] = [get_rid()]
+	for group in ["players", "enemies", "pushables"]:
+		for node in get_tree().get_nodes_in_group(group):
+			if node is CollisionObject2D:
+				exclude.append(node.get_rid())
+	var space := get_world_2d().direct_space_state
+	# Un rayo a media altura y otro cerca de la cabeza
+	for height in [0.5, 0.15]:
+		var from := Vector2(body.get_center().x, body.position.y + body.size.y * height)
+		var to := from + Vector2(direction * (body.size.x * 0.5 + distance), 0.0)
+		var query := PhysicsRayQueryParameters2D.create(from, to, 1, exclude)
+		var hit := space.intersect_ray(query)
+		if not hit.is_empty() and (hit.collider is StaticBody2D or hit.collider is TileMapLayer):
+			return true
+	return false
+
+
+## El parry corta el salto
+func _on_stunned() -> void:
+	if _state == State.HOP:
+		_state = State.IDLE
+		_hop_wait = hop_cooldown
 
 
 func _start_throw() -> void:

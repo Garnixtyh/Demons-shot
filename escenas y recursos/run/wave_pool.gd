@@ -13,7 +13,8 @@ const ENEMIES := {
 	"cangrejo": "res://escenas y recursos/enemigos/enemigo_cangrejo.tscn",
 	"velador": "res://escenas y recursos/enemigos/enemigo_velador.tscn",
 	"pollito": "res://escenas y recursos/enemigos/enemigo_pollito.tscn",
-	"murcielago": "res://escenas y recursos/enemigos/enemigo_murcielago.tscn"
+	"murcielago": "res://escenas y recursos/enemigos/enemigo_murcielago.tscn",
+	"maniqui": "res://escenas y recursos/enemigos/maniqui.tscn",
 }
 
 ## Oleadas normales de cada fase (cada oleada de la fase se sortea de su lista).

@@ -206,6 +206,7 @@ func _on_died() -> void:
 func take_damage(amount: float) -> void:
 	if dead:
 		return
+	DamageNumber.spawn(self, amount, health_bar_offset + Vector2(0.0, 10.0))
 	health -= amount
 	_update_health_bar()
 	_flash()

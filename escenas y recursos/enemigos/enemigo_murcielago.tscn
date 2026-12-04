@@ -100,10 +100,12 @@ _data = {
 
 [node name="Murcielago" type="CharacterBody2D" unique_id=815561221]
 script = ExtResource("1_script")
+detect_range = 320.0
 retreat_time = 3.0
 retreat_speed = 460.0
 heal_on_hit = 15.0
 heal_color = Color(1.6000001, 0, 1.1080993, 1)
+patrol_speed = 120.0
 max_health = 30.0
 contact_damage = 10.0
 health_bar_size = Vector2(44, 4)
