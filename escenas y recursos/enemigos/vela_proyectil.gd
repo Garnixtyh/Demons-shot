@@ -20,10 +20,17 @@ var fire_duration: float = 4.0
 var fire_texture: Texture2D = null
 var fire_hframes: int = 4
 var fire_scale: Vector2 = Vector2.ONE
+## Salpicadura del fuego al impactar: velocidad horizontal, impulso hacia arriba y gravedad (px/s)
+var splash_speed: float = 240.0
+var splash_lift: float = 420.0
+var splash_gravity: float = 1200.0
+## Segundos de vida en el aire; al cumplirse desaparece (0 = sin límite)
+var lifetime: float = 0.0
 
 const PLATFORM_LAYER := 4
 
 var _impacted: bool = false
+var _age: float = 0.0
 ## true después de un parry del jugador: ahora daña a los enemigos en vez de al jugador
 var reflected: bool = false
 ## Daño que hace a un enemigo al volver
@@ -46,8 +53,8 @@ func deflect() -> void:
 func _ready() -> void:
 	add_to_group("enemy_projectiles")
 	collision_layer = 0
-	# Piso/paredes (capa 1) y plataformas (capa 3 = valor 4): se apaga al caer sobre ellas
-	collision_mask = 1 | PLATFORM_LAYER
+	# Solo piso y paredes (capa 1): las plataformas de un solo sentido las atraviesa
+	collision_mask = 1
 	var shape := CollisionShape2D.new()
 	var circle := CircleShape2D.new()
 	circle.radius = 14.0 * maxf(sprite_scale.x, sprite_scale.y)
@@ -64,6 +71,10 @@ func _physics_process(delta: float) -> void:
 	velocity.y += fall_gravity * delta
 	global_position += velocity * delta
 	rotation += spin * delta
+	_age += delta
+	if lifetime > 0.0 and _age >= lifetime:
+		queue_free()
+		return
 	if global_position.y > 5000.0:
 		queue_free()
 
@@ -105,7 +116,10 @@ func _impact() -> void:
 	var parent := get_parent()
 	var origin := global_position
 	for i in fire_count:
-		var offset := (i - (fire_count - 1) * 0.5) * fire_spacing
+		# Cada fuego salta hacia un lado distinto (el del medio, casi recto hacia arriba)
+		var dir := i - (fire_count - 1) * 0.5
+		if is_zero_approx(dir):
+			dir = 0.25 if randf() < 0.5 else -0.25
 		var fire := FireHazard.new()
 		fire.texture = fire_texture
 		fire.hframes = fire_hframes
@@ -114,7 +128,9 @@ func _impact() -> void:
 		fire.damage = fire_damage
 		fire.tick = fire_tick
 		fire.duration = fire_duration
-		fire.position = parent.to_local(origin + Vector2(offset, 0.0))
+		fire.fall_gravity = splash_gravity
+		fire.launch_velocity = Vector2(dir * splash_speed * randf_range(0.75, 1.25), -splash_lift * randf_range(0.7, 1.2))
+		fire.position = parent.to_local(origin + Vector2(0.0, -8.0))
 		# Se agrega recién cuando termina el paso de física (acá todavía se están procesando choques)
 		parent.add_child.call_deferred(fire)
 	queue_free()

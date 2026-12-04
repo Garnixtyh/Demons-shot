@@ -47,6 +47,8 @@ var _body: Node2D
 ## Pose original de Body (para devolverlo a su lugar al terminar el golpe melee)
 var _body_rest: Vector2
 var _was_melee: bool = false
+## Pose original de cada pieza que anima el golpe: { nodo: { propiedad: valor } }
+var _melee_rest: Dictionary = {}
 
 
 func _ready() -> void:
@@ -113,7 +115,9 @@ func _update_animation() -> void:
 	if _is_melee_active():
 		if not _was_melee:
 			_was_melee = true
-			play(MELEE, 0.02)
+			# Dura lo mismo que el golpe (melee_duration), aunque la animación mida otra cosa
+			var speed := get_animation(MELEE).length / maxf(float(_player.get("melee_duration")), 0.05)
+			play(MELEE, 0.02, speed)
 		return
 	if _was_melee:
 		_was_melee = false
@@ -144,6 +148,11 @@ func _create_missing_animations() -> void:
 	var rest := _body.position
 	var body_path := str(get_node(root_node).get_path_to(_body))
 	var library := _get_default_library()
+
+	if not library.has_animation(MELEE):
+		var melee := _make_melee_animation()
+		if melee != null:
+			library.add_animation(MELEE, melee)
 
 	if not library.has_animation(IDLE):
 		library.add_animation(IDLE, _make_animation(1.2, true, body_path, {
@@ -180,8 +189,57 @@ func _create_missing_animations() -> void:
 		}))
 
 
+## Animación de golpe melee de reemplazo, pieza por pieza (como el resto del personaje): se carga hacia
+## atrás, se lanza hacia adelante y vuelve. Si en tu librería ya existe una "melee", esta NO se crea.
+## Cada fila: [nombre del nodo, propiedad, [[fracción del golpe, cuánto se aparta de su pose normal], ...]].
+## Fracciones: 0 = empieza, 0.27 = carga, 0.45-0.67 = zona que daña, 1 = vuelve a la pose normal.
+## Los valores de posición están en unidades del esqueleto (≈ 0,25 px cada una).
+func _make_melee_animation() -> Animation:
+	var pieces := [
+		["cuerpo", "rotation", [[0.0, 0.0], [0.27, -0.1], [0.45, 0.14], [0.67, 0.1], [1.0, 0.0]]],
+		["Braso2", "rotation", [[0.0, 0.0], [0.27, 0.7], [0.45, -0.8], [0.67, -0.6], [1.0, 0.0]]],
+		["Braso2", "position", [[0.0, Vector2.ZERO], [0.27, Vector2(-14, 6)], [0.45, Vector2(34, 4)], [0.67, Vector2(26, 4)], [1.0, Vector2.ZERO]]],
+		["Braso1", "position", [[0.0, Vector2.ZERO], [0.27, Vector2(-10, -6)], [0.45, Vector2(14, 6)], [0.67, Vector2(8, 4)], [1.0, Vector2.ZERO]]],
+		["Mano1", "position", [[0.0, Vector2.ZERO], [0.27, Vector2(-14, -10)], [0.45, Vector2(26, 8)], [0.67, Vector2(18, 6)], [1.0, Vector2.ZERO]]],
+		["Cuerpo", "position", [[0.0, Vector2.ZERO], [0.27, Vector2(-8, 0)], [0.45, Vector2(18, 2)], [0.67, Vector2(12, 0)], [1.0, Vector2.ZERO]]],
+		["Poncho1", "position", [[0.0, Vector2.ZERO], [0.27, Vector2(-8, 0)], [0.45, Vector2(18, 2)], [0.67, Vector2(12, 0)], [1.0, Vector2.ZERO]]],
+		["Cuerda", "position", [[0.0, Vector2.ZERO], [0.27, Vector2(-8, 0)], [0.45, Vector2(18, 2)], [0.67, Vector2(12, 0)], [1.0, Vector2.ZERO]]],
+		["Cabeza1", "position", [[0.0, Vector2.ZERO], [0.27, Vector2(-14, 2)], [0.45, Vector2(26, 6)], [0.67, Vector2(18, 4)], [1.0, Vector2.ZERO]]],
+		["Cara1", "position", [[0.0, Vector2.ZERO], [0.27, Vector2(-14, 2)], [0.45, Vector2(26, 6)], [0.67, Vector2(18, 4)], [1.0, Vector2.ZERO]]],
+		["Sombrero", "position", [[0.0, Vector2.ZERO], [0.27, Vector2(-16, 2)], [0.45, Vector2(30, 6)], [0.67, Vector2(20, 4)], [1.0, Vector2.ZERO]]],
+		["Pierna2", "position", [[0.0, Vector2.ZERO], [0.27, Vector2(-6, 0)], [0.45, Vector2(14, 0)], [0.67, Vector2(10, 0)], [1.0, Vector2.ZERO]]],
+		["Pierna1", "position", [[0.0, Vector2.ZERO], [0.27, Vector2(6, 0)], [0.45, Vector2(-10, 0)], [0.67, Vector2(-6, 0)], [1.0, Vector2.ZERO]]],
+	]
+	var length := maxf(float(_player.get("melee_duration")), 0.1)
+	var animation := Animation.new()
+	animation.length = length
+	animation.loop_mode = Animation.LOOP_NONE
+	var root := get_node(root_node)
+	for piece in pieces:
+		var node := _visuals.find_child(piece[0], true, false)
+		if node == null:
+			continue
+		var property: String = piece[1]
+		var rest: Variant = node.get(property)
+		if not _melee_rest.has(node):
+			_melee_rest[node] = {}
+		_melee_rest[node][property] = rest
+		var track := animation.add_track(Animation.TYPE_VALUE)
+		animation.track_set_path(track, NodePath("%s:%s" % [root.get_path_to(node), property]))
+		for key in piece[2]:
+			animation.track_insert_key(track, key[0] * length, rest + key[1])
+	if animation.get_track_count() == 0:
+		return null
+	return animation
+
+
 ## Devuelve Body a su pose normal (el golpe melee lo puede estirar o girar).
 func _reset_body() -> void:
+	# Las piezas que movió el golpe vuelven a su lugar (por si se cortó a la mitad)
+	for node in _melee_rest:
+		if is_instance_valid(node):
+			for property in _melee_rest[node]:
+				node.set(property, _melee_rest[node][property])
 	_body.rotation = 0.0
 	_body.scale = Vector2.ONE
 	_body.position = _body_rest

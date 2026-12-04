@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c7k5edbvgpohu"]
 
-[ext_resource type="Script" uid="uid://wlrmkpr1wm5b" path="res://escenas y recursos/ctf/base.gd" id="1"]
+[ext_resource type="Script" uid="uid://wlrmkpr1wm5b" path="res://escenas y recursos/enemigos/ctf/base.gd" id="1"]
 
 [sub_resource type="RectangleShape2D" id="Shape_base"]
 size = Vector2(120, 60)

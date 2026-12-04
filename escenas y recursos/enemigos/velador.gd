@@ -18,6 +18,8 @@ enum State { IDLE, THROW, HOP }
 @export var throw_speed: float = 600.0
 @export var candle_gravity: float = 900.0
 @export var candle_damage: float = 15.0
+## Segundos que vive la vela en el aire; al cumplirse desaparece (0 = sin límite)
+@export var candle_lifetime: float = 3.0
 @export_group("Fuego")
 @export var fire_count: int = 3
 ## Separación horizontal entre los fuegos
@@ -30,6 +32,13 @@ enum State { IDLE, THROW, HOP }
 @export var fire_hframes: int = 4
 ## Tamaño del sprite del fuego (y de su zona de daño)
 @export var fire_scale: Vector2 = Vector2(1, 1)
+@export_subgroup("Salpicadura")
+## Velocidad horizontal con la que sale despedido cada fuego al impactar la vela (px/s)
+@export var splash_speed: float = 240.0
+## Impulso hacia arriba (px/s)
+@export var splash_lift: float = 420.0
+## Gravedad con la que caen los fuegos (px/s²)
+@export var splash_gravity: float = 1200.0
 @export_group("Escape")
 ## Si el jugador se acerca más que esto (px, en horizontal), salta para escapar
 @export var keep_distance: float = 110.0
@@ -78,7 +87,7 @@ func _ai(delta: float, player: Node2D) -> void:
 			if _should_hop(player):
 				_start_hop(player)
 				return
-			if _cooldown <= 0.0 and dist < throw_range:
+			if _cooldown <= 0.0 and dist < throw_range and _can_see(player):
 				_start_throw()
 		State.THROW:
 			velocity.x = 0.0
@@ -156,6 +165,21 @@ func _wall_in_direction(direction: float, distance: float) -> bool:
 	return false
 
 
+## true si no hay una pared entre él y el jugador. Las plataformas (de un solo sentido) no
+## tapan la vista, solo el escenario fijo (paredes y tiles con colisión).
+func _can_see(player: Node2D) -> bool:
+	var from := global_position + Vector2(0.0, -45.0)
+	var to := player.global_position + Vector2(0.0, -40.0)
+	var exclude: Array[RID] = [get_rid()]
+	for group in ["players", "enemies", "pushables"]:
+		for node in get_tree().get_nodes_in_group(group):
+			if node is CollisionObject2D:
+				exclude.append(node.get_rid())
+	var query := PhysicsRayQueryParameters2D.create(from, to, 1, exclude)
+	var hit := get_world_2d().direct_space_state.intersect_ray(query)
+	return hit.is_empty() or not (hit.collider is StaticBody2D or hit.collider is TileMapLayer)
+
+
 ## El parry corta el salto
 func _on_stunned() -> void:
 	if _state == State.HOP:
@@ -215,6 +239,10 @@ func _throw_at(player: Node2D) -> void:
 	candle.fire_texture = fire_texture
 	candle.fire_hframes = fire_hframes
 	candle.fire_scale = fire_scale
+	candle.splash_speed = splash_speed
+	candle.splash_lift = splash_lift
+	candle.splash_gravity = splash_gravity
+	candle.lifetime = candle_lifetime
 	get_parent().add_child(candle)
 	candle.global_position = start
 

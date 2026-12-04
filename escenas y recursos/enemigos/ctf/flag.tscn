@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://domqdqlgs8n18"]
 
-[ext_resource type="Script" uid="uid://dfcxppwy326rg" path="res://escenas y recursos/ctf/flag.gd" id="1"]
+[ext_resource type="Script" uid="uid://dfcxppwy326rg" path="res://escenas y recursos/enemigos/ctf/flag.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://ckmrbf6eun2ir" path="res://sprites/fugo_gris.png" id="2_d2x1c"]
 
 [sub_resource type="RectangleShape2D" id="Shape_flag"]

@@ -16,11 +16,16 @@ const GROUND_MASK := 1 | 4
 ## Zona que daña (centrada de la base del fuego hacia arriba)
 var hit_size: Vector2 = Vector2(28, 42)
 var sprite_scale: Vector2 = Vector2.ONE
+## Si no es cero, el fuego sale salpicado con esta velocidad (px/s) y cae con `fall_gravity`;
+## no daña ni cuenta su duración hasta apoyarse en el suelo
+var launch_velocity: Vector2 = Vector2.ZERO
 
 var _time: float = 0.0
 var _tick_timer: float = 0.0
 var _snapped: bool = false
 var _falling: bool = false
+var _airborne: bool = false
+var _vel: Vector2 = Vector2.ZERO
 var _fall_speed: float = 0.0
 var _sprite: Sprite2D
 
@@ -48,7 +53,14 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if not _snapped:
 		_snapped = true
-		_falling = not _snap_to_ground()
+		if launch_velocity != Vector2.ZERO:
+			_airborne = true
+			_vel = launch_velocity
+		else:
+			_falling = not _snap_to_ground()
+	if _airborne:
+		_fly(delta)
+		return
 	if _falling:
 		_fall(delta)
 	_time += delta
@@ -68,6 +80,26 @@ func _physics_process(delta: float) -> void:
 				body.take_damage(damage)
 				_tick_timer = tick
 				break
+
+
+## Vuelo de la salpicadura: arco con gravedad hasta apoyarse en piso o plataforma (solo bajando).
+func _fly(delta: float) -> void:
+	_vel.y = minf(_vel.y + fall_gravity * delta, 1500.0)
+	var step := _vel * delta
+	# Una pared frena el avance horizontal
+	if step.x != 0.0 and not _ray_down(global_position, global_position + Vector2(step.x, 0.0), 1).is_empty():
+		_vel.x = 0.0
+		step.x = 0.0
+	if _vel.y > 0.0:
+		var hit := _ray_down(global_position + Vector2(0.0, -4.0), global_position + step)
+		if not hit.is_empty():
+			global_position = hit["position"]
+			_airborne = false
+			return
+	global_position += step
+	_sprite.frame = int(Time.get_ticks_msec() / 1000.0 * fps) % _sprite.hframes
+	if global_position.y > 5000.0:
+		queue_free()
 
 
 ## Apoya el fuego sobre el piso o plataforma que tenga debajo (ignora jugador y enemigos).
@@ -95,11 +127,11 @@ func _fall(delta: float) -> void:
 
 
 ## Primer piso/plataforma entre `from` y `to` (ignora jugador y enemigos). Vacío si no hay.
-func _ray_down(from: Vector2, to: Vector2) -> Dictionary:
+func _ray_down(from: Vector2, to: Vector2, mask: int = GROUND_MASK) -> Dictionary:
 	var space := get_world_2d().direct_space_state
 	var exclude: Array[RID] = []
 	for i in 5:
-		var query := PhysicsRayQueryParameters2D.create(from, to, GROUND_MASK)
+		var query := PhysicsRayQueryParameters2D.create(from, to, mask)
 		query.exclude = exclude
 		var hit := space.intersect_ray(query)
 		if hit.is_empty():

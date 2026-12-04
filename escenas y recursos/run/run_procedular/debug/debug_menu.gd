@@ -13,6 +13,15 @@ var _rooms: Array[RoomData] = []
 var _room_list: ItemList
 var _wave_list: ItemList
 var _all_waves: CheckBox
+var _door_option: OptionButton
+## Opciones de "Aparecer en": texto -> valor guardado en DebugSession.entry_door
+const DOOR_CHOICES := [
+	["Inicio de la sala", ""],
+	["Puerta izquierda (left)", "left"],
+	["Puerta derecha (right)", "right"],
+	["Puerta de arriba (up)", "up"],
+	["Puerta de abajo (down)", "down"],
+]
 var _info: Label
 var _play: Button
 
@@ -26,6 +35,9 @@ func _ready() -> void:
 		if DebugSession.room != null and _rooms[i].id == DebugSession.room.id:
 			selected = i
 	_all_waves.button_pressed = DebugSession.all_waves
+	for i in DOOR_CHOICES.size():
+		if DOOR_CHOICES[i][1] == DebugSession.entry_door:
+			_door_option.select(i)
 	_room_list.select(selected)
 	_on_room_selected(selected)
 
@@ -90,6 +102,17 @@ func _build_ui() -> void:
 	_all_waves.text = "Mostrar todas las oleadas"
 	_all_waves.toggled.connect(_on_all_waves_toggled)
 	right.add_child(_all_waves)
+
+	# Puerta por la que aparece el jugador
+	var door_row := HBoxContainer.new()
+	door_row.add_theme_constant_override("separation", 12)
+	root.add_child(door_row)
+	door_row.add_child(_make_label("Aparecer en:"))
+	_door_option = OptionButton.new()
+	_door_option.add_theme_font_size_override("font_size", 20)
+	for choice in DOOR_CHOICES:
+		_door_option.add_item(choice[0])
+	door_row.add_child(_door_option)
 
 	_info = _make_label("")
 	root.add_child(_info)
@@ -182,6 +205,7 @@ func _on_play() -> void:
 	DebugSession.room = _rooms[index]
 	DebugSession.wave_id = _selected_wave()
 	DebugSession.all_waves = _all_waves.button_pressed
+	DebugSession.entry_door = DOOR_CHOICES[_door_option.selected][1]
 	var dir: String = (get_script() as Script).resource_path.get_base_dir()
 	for folder in [dir, dir.get_base_dir()]:
 		var path: String = folder + "/" + RUN_SCENE_NAME

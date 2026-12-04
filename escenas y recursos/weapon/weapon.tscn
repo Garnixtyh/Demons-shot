@@ -35,4 +35,4 @@ scale = Vector2(0.21734582, 0.2173458)
 texture = SubResource("CompressedTexture2D_wgx4u")
 
 [node name="Muzzle" type="Marker2D" parent="." unique_id=722195491]
-position = Vector2(23, -8)
+position = Vector2(16, -8)

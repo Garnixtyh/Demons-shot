@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://escenas y recursos/test_room/target_dummy.tscn" id="3"]
 [ext_resource type="Script" uid="uid://bxhpp27hku786" path="res://escenas y recursos/test_room/hazard.gd" id="4"]
 [ext_resource type="Script" uid="uid://bkve8f453hi8k" path="res://escenas y recursos/rounds/round_manager.gd" id="5"]
-[ext_resource type="PackedScene" uid="uid://b0l00epd2527i" path="res://escenas y recursos/ctf/ctf.tscn" id="7_d5m1b"]
+[ext_resource type="PackedScene" uid="uid://b0l00epd2527i" path="res://escenas y recursos/enemigos/ctf/ctf.tscn" id="7_d5m1b"]
 [ext_resource type="PackedScene" uid="uid://dedmf86llnqbn" path="res://escenas y recursos/rounds/upgrade_selector.tscn" id="7_sofy2"]
 
 [sub_resource type="RectangleShape2D" id="Shape_wall"]

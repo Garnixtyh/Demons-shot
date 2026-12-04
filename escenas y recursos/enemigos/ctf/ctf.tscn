@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://b0l00epd2527i"]
 
-[ext_resource type="Script" uid="uid://bu77respi3wn8" path="res://escenas y recursos/ctf/ctf_manager.gd" id="1"]
+[ext_resource type="Script" uid="uid://bu77respi3wn8" path="res://escenas y recursos/enemigos/ctf/ctf_manager.gd" id="1"]
 
 [node name="CTF" type="Node2D" unique_id=902053220]
 script = ExtResource("1")

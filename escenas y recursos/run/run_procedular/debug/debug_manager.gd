@@ -29,6 +29,17 @@ func _make_plan() -> Array[Dictionary]:
 	return plan
 
 
+## La primera vez, si se eligió una puerta (y la sala la tiene), el jugador aparece ahí en vez de
+## en el inicio de la sala. Entrar "hacia la derecha" = aparecer en la puerta izquierda, etc.
+func _enter_room(coord: Vector2i, direction: Vector2i) -> void:
+	if current_room == null and direction == Vector2i.ZERO and DebugSession.entry_door != "":
+		var door_side := {"left": Vector2i.LEFT, "right": Vector2i.RIGHT, "up": Vector2i.UP, "down": Vector2i.DOWN}
+		var side: Vector2i = door_side.get(DebugSession.entry_door, Vector2i.ZERO)
+		if side != Vector2i.ZERO and (layout[coord] as Room).door_for(side) != null:
+			direction = -side
+	await super._enter_room(coord, direction)
+
+
 func _setup_waves() -> void:
 	super._setup_waves()
 	if DebugSession.room == null:
@@ -40,8 +51,9 @@ func _setup_waves() -> void:
 	layer.layer = 19
 	add_child(layer)
 	var hint := Label.new()
-	hint.text = "DEBUG  %s · %s    [8] reiniciar    [F5] menú" % [
-		DebugSession.room.id, DebugSession.wave_id if DebugSession.wave_id != "" else "sin oleada"]
+	hint.text = "DEBUG  %s · %s · puerta: %s    [8] reiniciar    [F5] menú" % [
+		DebugSession.room.id, DebugSession.wave_id if DebugSession.wave_id != "" else "sin oleada",
+		DebugSession.entry_door if DebugSession.entry_door != "" else "inicio"]
 	hint.position = Vector2(12, 8)
 	hint.add_theme_font_size_override("font_size", 16)
 	hint.add_theme_constant_override("outline_size", 6)

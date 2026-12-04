@@ -4,8 +4,9 @@
 [ext_resource type="Texture2D" uid="uid://cw7kpqs2g2fxo" path="res://sprites/enemigos/velador/fuego.png" id="2_a1sgv"]
 [ext_resource type="PackedScene" uid="uid://svpix3m7m8is" path="res://escenas y recursos/enemigos/velero.tscn" id="2_visual"]
 
-[sub_resource type="RectangleShape2D" id="cuerpo"]
-size = Vector2(82, 74)
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_a1sgv"]
+radius = 35.0
+height = 92.0
 
 [node name="EnemigoVelador" type="CharacterBody2D" unique_id=766395702]
 script = ExtResource("1_script")
@@ -14,6 +15,7 @@ throw_cooldown = 3.0
 throw_speed = 800.0
 candle_gravity = 200.0
 candle_damage = 5.0
+candle_lifetime = 1.0
 fire_count = 2
 fire_damage = 5.0
 fire_texture = ExtResource("2_a1sgv")
@@ -26,8 +28,8 @@ health_bar_size = Vector2(46, 5)
 health_bar_offset = Vector2(0, -85)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1364346229]
-position = Vector2(-4, -39)
-shape = SubResource("cuerpo")
+position = Vector2(-3, -42)
+shape = SubResource("CapsuleShape2D_a1sgv")
 
 [node name="Visual" parent="." unique_id=1922908462 instance=ExtResource("2_visual")]
 scale = Vector2(0.5, 0.5)

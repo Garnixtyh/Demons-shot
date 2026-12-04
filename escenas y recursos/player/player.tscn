@@ -32,7 +32,8 @@ charge_ratio = 1.4
 metadata/_custom_type_script = "uid://23q2c7t6a8y8"
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_0qcld"]
-height = 56.0
+radius = 9.5
+height = 51.0
 
 [node name="Player" type="CharacterBody2D" unique_id=947921251]
 scale = Vector2(2, 2)
@@ -47,10 +48,10 @@ parry_stun_time = 0.8
 parry_flash_color = Color(1, 0.7490196, 0, 1)
 dash_speed = 800.0
 dash_duration = 0.3
-dash_flash_strength = 0.225
-dash_flash_color = Color(0.9452769, 0.4072413, 0.11774104, 0.5)
+dash_flash_strength = 0.2
+dash_flash_color = Color(1, 0.7490225, 0, 1)
 dash_flash_fade_in = 0.05
-dash_ghost_color = Color(0.07846785, 0.6318537, 0.5526029, 0.70400006)
+dash_ghost_color = Color(0.6313726, 0.03529412, 0.27450982, 1)
 melee_fx_color = Color(1, 0.7490196, 0, 1)
 respawn_time = 6.0
 protection_texture = SubResource("CompressedTexture2D_g1ccy")
@@ -144,5 +145,5 @@ zoom = Vector2(1.475, 1.475)
 position_smoothing_speed = 2.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2098321763]
-position = Vector2(0, -7)
+position = Vector2(-0.5, -4.5)
 shape = SubResource("CapsuleShape2D_0qcld")
