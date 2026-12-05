@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="RoomData" format=3]
+
+[ext_resource type="Script" path="res://escenas y recursos/run/mapa/room_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://escenas y recursos/run/mapa/salas_especiales/start_room.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_data")
+id = "inicio"
+kind = "inicio"
+scene = ExtResource("2_scene")
+waves = Array[String]([])

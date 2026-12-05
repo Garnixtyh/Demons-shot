@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://escenas y recursos/menu/pause_menu.gd" id="1_script"]
-[ext_resource type="PackedScene" uid="uid://b3tc7xyeny6ra" path="res://escenas y recursos/run/fondo_parallax.tscn" id="2_bg"]
+[ext_resource type="PackedScene" uid="uid://b3tc7xyeny6ra" path="res://escenas y recursos/run/elementos del mapa/fondo_parallax.tscn" id="2_bg"]
 [ext_resource type="Texture2D" uid="uid://wu5iw3nwan8h" path="res://sprites/menu/img/boton.png" id="3_boton"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_normal"]

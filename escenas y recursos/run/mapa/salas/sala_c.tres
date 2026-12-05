@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RoomData" format=3 uid="uid://c2ke7fonckfnf"]
+
+[ext_resource type="PackedScene" uid="uid://elfujohh1qd4" path="res://escenas y recursos/run/mapa/salas/sala_c.tscn" id="1_4cfb0"]
+[ext_resource type="Script" uid="uid://bx6ybdkywlpa5" path="res://escenas y recursos/run/mapa/room_data.gd" id="2_70lkv"]
+
+[resource]
+script = ExtResource("2_70lkv")
+id = "salaC"
+scene = ExtResource("1_4cfb0")
+waves = Array[String](["oleada0005"])

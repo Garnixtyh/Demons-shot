@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://cwjqlpqsi52db"]
+
+[ext_resource type="Script" uid="uid://b2wp5yujsujs4" path="res://escenas y recursos/run/mapa/selector_modo.gd" id="1_sel"]
+[ext_resource type="PackedScene" path="res://escenas y recursos/audio/level_music.tscn" id="2_go00s"]
+[ext_resource type="AudioStream" uid="uid://cdt5utvtbvtel" path="res://sonido/songs/songs_place_holder/demonness/inst.ogg" id="3_33p48"]
+
+[node name="SelectorModo" type="Control" unique_id=2040759494]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_sel")
+debug_scene = "res://escenas y recursos/run/mapa/debug/debug_menu.tscn"
+
+[node name="MusicaNivel" parent="." unique_id=1740183930 instance=ExtResource("2_go00s")]
+stream = ExtResource("3_33p48")
+volume_db = 0.1

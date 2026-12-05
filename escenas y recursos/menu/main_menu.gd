@@ -14,7 +14,7 @@ const OptionsMenu := preload("options_menu.gd")
 ## Escena de la sala de pruebas
 @export_file("*.tscn") var practice_scene: String = "res://escenas y recursos/test_room/test_room.tscn"
 ## Escena del modo un jugador (la run por salas)
-@export_file("*.tscn") var single_player_scene: String = "res://escenas y recursos/run/run_procedular/selector_modo.tscn"
+@export_file("*.tscn") var single_player_scene: String = "res://escenas y recursos/run/mapa/selector_modo.tscn"
 ## Escena del nivel tutorial
 @export_file("*.tscn") var tutorial_scene: String = "res://escenas y recursos/run/tutorial/tutorial.tscn"
 ## Escena de la lista de lobbies
